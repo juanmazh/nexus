@@ -152,7 +152,7 @@ Fuera de alcance: modo offline con datos, notificaciones push web (los avisos si
 |---|---|---|
 | 2.1 | `add-notes` | Notas en Markdown con búsqueda por título y contenido, y fijar notas |
 | 2.2 | `add-quick-links` | Enlaces rápidos con título, URL, categoría y orden manual |
-| 2.3 | `add-home-dashboard` | Inicio con resumen: tareas de hoy y vencidas, próximos recordatorios, notas fijadas y enlaces |
+| 2.3 | `add-home-dashboard` | Inicio con resumen: tareas de hoy y vencidas, próximos recordatorios y notas fijadas (adelantado a la 2.2; los enlaces se suman como bloque cuando existan) |
 
 ---
 

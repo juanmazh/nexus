@@ -12,9 +12,9 @@
 | Campo | Valor |
 |---|---|
 | **Fase** | 2 — Notas, enlaces y página de inicio (retomado tras la pausa de noviembre) |
-| **Paso / cambio** | `lazy-task-detail` (2.1b) **implementado y archivado**: carga inicial de 198,4 a **149,7 kB**, y el presupuesto ya lo vigila la CI |
-| **Rama** | `change/lazy-task-detail` (PR abierto) |
-| **Siguiente acción exacta** | Revisar y mergear el PR → `pnpm deploy` → en el móvil, abrir una tarea y capturar otra: el detalle se abre como antes → probar las notas (crear, salir y volver, buscar sin tilde) → proponer `add-home-dashboard` (2.3), adelantado a `add-quick-links` |
+| **Paso / cambio** | `add-home-dashboard` (2.3) **implementado y archivado**, adelantado a `add-quick-links`. `lazy-task-detail` (2.1b) mergeado como #20 |
+| **Rama** | `change/add-home-dashboard` (PR abierto) |
+| **Siguiente acción exacta** | Merge del PR (con la CI en verde, lo hace Claude) → `pnpm deploy` → en el móvil: Hoy con una vencida, una de hoy, un aviso y una nota fijada; abrir y capturar una tarea → hito "Nexus enseñable": modo demo, capturas, landing y post |
 | **Bloqueos** | Ninguno |
 | **Última actualización** | 2026-12-21 · casa |
 
@@ -87,9 +87,9 @@ Leyenda: ⬜ pendiente · 🟡 en curso · 👀 en revisión · ✅ hecho y desp
 | 1.6 | `reload-on-stale-chunk` | 👀 | PR #17 (mergeado) | `pnpm deploy` → con la app abierta en el móvil, hacer otro deploy y entrar en una sección no abierta: debe recargar sola |
 | — | **Hito v0.1.0** | ✅ | tag `v0.1.0` | Tag `v0.1.0` + una semana de uso real **desde el móvil** |
 | 2.1 | `add-notes` | 👀 | PR #16 (mergeado) | `pnpm install` (marked y dompurify) → `pnpm db:migrate:remote` (0003: tabla `notes`) **antes** del deploy → `pnpm deploy` → en el móvil: capturar una nota en Notas, escribir, salir y volver; buscar sin tilde; fijar |
-| 2.1b | `lazy-task-detail` | 👀 | `change/lazy-task-detail` | `pnpm deploy` → abrir una tarea y capturar otra en el móvil |
+| 2.1b | `lazy-task-detail` | 👀 | PR #20 (mergeado) | `pnpm deploy` → abrir una tarea y capturar otra en el móvil |
 | 2.2 | `add-quick-links` | ⬜ | | |
-| 2.3 | `add-home-dashboard` | ⬜ | | Configurar el deploy automático (GitHub Actions + `CLOUDFLARE_API_TOKEN`) |
+| 2.3 | `add-home-dashboard` | 👀 | `change/add-home-dashboard` | `pnpm deploy` → revisar Hoy en el móvil. El deploy automático sale de este cambio a un `chore/` propio (necesita `CLOUDFLARE_API_TOKEN`) |
 | 3.0 | — | ⬜ | | **Comprar el dominio** (Cloudflare Registrar) |
 | 3.1 | `move-to-custom-domain` | ⬜ | | Custom Domain + aplicación de Access por ruta |
 | 3.2 | `add-blog` | ⬜ | | |
@@ -190,6 +190,8 @@ Una línea por sesión: fecha · lugar · qué se hizo · siguiente paso.
 - **2026-10-08 · casa** — `add-recurring-reminders` implementado por Claude. Un periódico es un recordatorio con `repeat_every`/`repeat_unit` que, en vez de cerrarse al enviarse, pasa a su siguiente repetición: horas reales o días a la misma hora de reloj, la primera posterior a ahora (sin ráfagas tras una parada) y fuera del silencio nocturno (23:00–08:00 por defecto, configurable o desactivable en Más; nunca mueve la primera vez). Al tercer fallo se pierde esa repetición, no la serie. La franja viaja en la misma consulta del cron (`LEFT JOIN settings`), así que el presupuesto de subpeticiones no cambia. Rama apilada sobre `open-detail-on-capture` para no pisar este fichero. → Siguiente: PR de la 1.4, rebase de esta, migración remota y deploy.
 
 - **2026-10-08 · casa** — Pregunta de la persona dueña: "¿se actualiza sola la app?". Sí al abrirla tras un `pnpm deploy`, pero había un hueco: con la app viva en segundo plano, abrir una sección no cargada pedía un fichero JS ya borrado por el deploy. `reload-on-stale-chunk` recarga una vez con `vite:preloadError` (sin bucles: 10 s y sin conexión) y, si aun así falla, muestra un error propio dentro de la shell. Los dos e2e fallan sin el arreglo. → Siguiente: PR, deploy y prueba en el móvil.
+
+- **2026-12-21 · casa** — `add-home-dashboard` implementado por Claude, adelantado a `add-quick-links` por decisión de la persona dueña. Hoy deja de ser un *placeholder*: bloques Vencidas, Hoy, Próximos avisos (24 h) y Notas fijadas (hasta 5 y "Ver todas"), cada uno con su recuento, que desaparecen si están vacíos. Sin endpoints ni migración: reutiliza `useTasks("todo")` y `useNotes("")` con la caché de Tareas y Notas. Decidido con ella: sin enlaces rápidos (no existen aún), sin próximas ni sin fecha, y el deploy automático a un cambio aparte. Desde hoy **Claude hace los merges** con la CI en verde (`AGENTS.md §10` sigue diciendo lo contrario: pendiente de actualizar). → Siguiente: ver "Ahora mismo".
 
 - **2026-12-21 · casa** — `lazy-task-detail` implementado por Claude tras aprobar la propuesta. El detalle de la tarea es un chunk propio que se precarga en reposo (`requestIdleCallback`, o 2 s), se monta al abrir la primera tarea y se queda montado para que el cierre siga animándose. Si el chunk no llega y la recarga de `reload-on-stale-chunk` no procede, un toast lo dice, la shell sigue y el siguiente toque vuelve a pedirlo (`lazy()` guarda los rechazos para siempre, así que el componente se recrea). `scripts/check-bundle.mjs` y el paso `Bundle budget` de la CI miden la carga inicial: **149,7 kB** (antes 198,4). Corrección: al retomar dije que el presupuesto estaba superado; con la medida de la CI estaba en el límite, no por encima. → Siguiente: ver "Ahora mismo".
 
