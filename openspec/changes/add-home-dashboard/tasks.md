@@ -6,8 +6,8 @@
 
 ## 2. Pantalla
 
-- [ ] 2.1 Bloques Vencidas y Hoy con `TaskRow` y `openTask`; Próximos avisos con la hora; Notas fijadas con enlace y "Ver todas" (`D3`, `D4`).
-- [ ] 2.2 Estados por bloque: esqueleto, error con "Reintentar" que no afecta al resto, y estado vacío global. Tests de la página.
+- [x] 2.1 Bloques Vencidas y Hoy con `TaskRow` y `openTask`; Próximos avisos con la hora; Notas fijadas con enlace y "Ver todas" (`D3`, `D4`).
+- [x] 2.2 Estados por bloque: esqueleto, error con "Reintentar" que no afecta al resto, y estado vacío global. Tests de la página.
 
 ## 3. End-to-end y cierre
 
