@@ -1,8 +1,9 @@
 # home Specification
 
 ## Purpose
-
-TBD - created by archiving change add-home-dashboard. Update Purpose after archive.
+La pantalla Hoy, con la que se abre Nexus: un resumen de solo lectura de lo que toca hoy (tareas
+vencidas y que vencen hoy), de lo que va a sonar en las próximas 24 horas y de las notas fijadas,
+desde el que se puede completar una tarea, abrir su detalle o ir a una nota.
 
 ## Requirements
 
