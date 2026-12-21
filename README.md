@@ -40,9 +40,9 @@ Detalles, modelo de datos y decisiones (ADRs) en [`docs/ARCHITECTURE.md`](docs/A
 
 ## Funcionalidades
 
-- [ ] Fase 0 — Cimientos: Worker, CI, autenticación con Access y shell mobile-first
-- [ ] Fase 1 — Tareas, recordatorios por Telegram e instalación como app (PWA)
-- [ ] Fase 2 — Notas, enlaces rápidos y página de inicio
+- [x] Fase 0 — Cimientos: Worker, CI, autenticación con Access y shell mobile-first
+- [x] Fase 1 — Tareas, recordatorios por Telegram e instalación como app (PWA) · [`v0.1.0`](https://github.com/juanmazh/nexus/releases/tag/v0.1.0)
+- [ ] Fase 2 — Notas, enlaces rápidos y página de inicio · **en curso**: notas y página de inicio hechas, faltan los enlaces rápidos
 - [ ] Fase 3 — Dominio propio y blog público
 - [ ] Fase 4 — Finanzas y gráficas
 - [ ] Fase 5 — Calendario
