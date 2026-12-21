@@ -11,12 +11,12 @@
 
 | Campo | Valor |
 |---|---|
-| **Fase** | 2 — Notas, enlaces y página de inicio |
-| **Paso / cambio** | `reload-on-stale-chunk` (1.6) y `add-notes` (2.1) **implementados, verificados y archivados**. La rama de notas va encima de la de la 1.6 |
-| **Rama** | `change/reload-on-stale-chunk` → `change/add-notes` (sin PR) |
-| **Siguiente acción exacta** | Push de las dos ramas → PR de la 1.6 y merge → PR de notas y merge → `pnpm install`, `pnpm db:migrate:remote` (0002 si falta y 0003) y `pnpm deploy` → probar notas en el móvil |
+| **Fase** | 2 — Notas, enlaces y página de inicio (retomado tras la pausa de noviembre) |
+| **Paso / cambio** | 1.4, 1.5, 1.6 y 2.1 **mergeados** (PR #14, #15, #17 y #16). Propuesto `lazy-task-detail` (2.1b) para volver al presupuesto de carga inicial |
+| **Rama** | `change/lazy-task-detail` (propuesta, pendiente de revisión) · `chore/ci-hardening` (sin PR) |
+| **Siguiente acción exacta** | Confirmar en el móvil que producción tiene las notas (si no: `pnpm install`, `pnpm db:migrate:remote` y `pnpm deploy`) → PR de `chore/ci-hardening` → revisar y aprobar `lazy-task-detail` → `/opsx-apply` |
 | **Bloqueos** | Ninguno |
-| **Última actualización** | 2026-10-08 · casa |
+| **Última actualización** | 2026-12-21 · casa |
 
 ---
 
@@ -84,9 +84,10 @@ Leyenda: ⬜ pendiente · 🟡 en curso · 👀 en revisión · ✅ hecho y desp
 | 1.3 | `add-pwa` | ✅ | PR #13 | `pnpm deploy` → en Android, Chrome ⋮ › "Instalar aplicación" → comprobar pantalla completa, barra de estado y safe areas |
 | 1.4 | `open-detail-on-capture` | 👀 | PR #14 | `pnpm deploy` → capturar desde Tareas y desde Hoy en el móvil |
 | 1.5 | `add-recurring-reminders` | 👀 | PR #15 | `pnpm db:migrate:remote` (0002: tabla `settings` y dos columnas en `reminders`) **antes** del deploy → `pnpm deploy` → crear "cada 1 h" en una tarea y ver llegar dos avisos → revisar el silencio nocturno en Más |
-| 1.6 | `reload-on-stale-chunk` | 👀 | `change/reload-on-stale-chunk` (sin PR) | `pnpm deploy` → con la app abierta en el móvil, hacer otro deploy y entrar en una sección no abierta: debe recargar sola |
+| 1.6 | `reload-on-stale-chunk` | 👀 | PR #17 (mergeado) | `pnpm deploy` → con la app abierta en el móvil, hacer otro deploy y entrar en una sección no abierta: debe recargar sola |
 | — | **Hito v0.1.0** | ✅ | tag `v0.1.0` | Tag `v0.1.0` + una semana de uso real **desde el móvil** |
-| 2.1 | `add-notes` | 👀 | `change/add-notes` (sin PR, encima de la 1.6) | `pnpm install` (marked y dompurify) → `pnpm db:migrate:remote` (0003: tabla `notes`) **antes** del deploy → `pnpm deploy` → en el móvil: capturar una nota en Notas, escribir, salir y volver; buscar sin tilde; fijar |
+| 2.1 | `add-notes` | 👀 | PR #16 (mergeado) | `pnpm install` (marked y dompurify) → `pnpm db:migrate:remote` (0003: tabla `notes`) **antes** del deploy → `pnpm deploy` → en el móvil: capturar una nota en Notas, escribir, salir y volver; buscar sin tilde; fijar |
+| 2.1b | `lazy-task-detail` | 🟡 | `change/lazy-task-detail` (propuesta) | — |
 | 2.2 | `add-quick-links` | ⬜ | | |
 | 2.3 | `add-home-dashboard` | ⬜ | | Configurar el deploy automático (GitHub Actions + `CLOUDFLARE_API_TOKEN`) |
 | 3.0 | — | ⬜ | | **Comprar el dominio** (Cloudflare Registrar) |
@@ -189,6 +190,8 @@ Una línea por sesión: fecha · lugar · qué se hizo · siguiente paso.
 - **2026-10-08 · casa** — `add-recurring-reminders` implementado por Claude. Un periódico es un recordatorio con `repeat_every`/`repeat_unit` que, en vez de cerrarse al enviarse, pasa a su siguiente repetición: horas reales o días a la misma hora de reloj, la primera posterior a ahora (sin ráfagas tras una parada) y fuera del silencio nocturno (23:00–08:00 por defecto, configurable o desactivable en Más; nunca mueve la primera vez). Al tercer fallo se pierde esa repetición, no la serie. La franja viaja en la misma consulta del cron (`LEFT JOIN settings`), así que el presupuesto de subpeticiones no cambia. Rama apilada sobre `open-detail-on-capture` para no pisar este fichero. → Siguiente: PR de la 1.4, rebase de esta, migración remota y deploy.
 
 - **2026-10-08 · casa** — Pregunta de la persona dueña: "¿se actualiza sola la app?". Sí al abrirla tras un `pnpm deploy`, pero había un hueco: con la app viva en segundo plano, abrir una sección no cargada pedía un fichero JS ya borrado por el deploy. `reload-on-stale-chunk` recarga una vez con `vite:preloadError` (sin bucles: 10 s y sin conexión) y, si aun así falla, muestra un error propio dentro de la shell. Los dos e2e fallan sin el arreglo. → Siguiente: PR, deploy y prueba en el móvil.
+
+- **2026-12-21 · casa** — Retomado tras casi dos meses parado. Estado real: `main` en `77ce1d2` con #17 y #16 mergeados el 26-10 (este fichero no se actualizó entonces), `chore/ci-hardening` pusheada sin PR. Verificado en limpio: typecheck, lint, **519 tests**, build y **105 e2e** en verde. Medido: la carga inicial ya estaba en **~200,7 KB**, por encima del presupuesto. Prototipo del detalle bajo demanda: **~151 KB** sin tocar ningún test → propuesto `lazy-task-detail`, que además pone el presupuesto en la CI. Decidido con la persona dueña: el hito es **dejar Nexus enseñable** (demo, capturas, landing y post técnico) y adelantar el dashboard de Hoy frente a los enlaces rápidos. → Siguiente: ver "Ahora mismo".
 
 - **2026-10-09 · casa** — `add-notes` (2.1) implementado por Claude, empezado antes de la semana de uso por decisión de la persona dueña. Decidido con ella: el título es la primera línea, autoguardado, la barra de captura crea notas en Notas y la nota se lee con formato. Técnico: búsqueda con una columna normalizada y `LIKE` en vez de FTS5 (que no sale en `wrangler d1 export`), cada nota en su ruta `/notes/:id` sin barra de captura, `marked` + DOMPurify solo en el fichero del detalle. Una revisión independiente encontró tres formas de perder texto en el autoguardado (un borrado fallido, un guardado fallido al salir y una recarga fallida en segundo plano); corregidas, con lo no guardado también en `localStorage` hasta que la API lo tiene. **Aviso:** la carga inicial ya estaba en ~197 KB de 200 desde `open-detail-on-capture`, que metió el panel de la tarea en la shell; las notas suman ~1,5 KB. → Siguiente: subir y desplegar; después, cargar el panel de la tarea bajo demanda.
 
