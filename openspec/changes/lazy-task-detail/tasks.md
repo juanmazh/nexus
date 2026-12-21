@@ -8,8 +8,8 @@
 
 ## 2. Presupuesto vigilado
 
-- [ ] 2.1 `scripts/check-bundle.mjs` y script `pnpm check:bundle` (`D4`).
-- [ ] 2.2 Paso `Bundle budget` en el job `verify` de `.github/workflows/ci.yml`, después del build.
+- [x] 2.1 `scripts/check-bundle.mjs` y script `pnpm check:bundle` (`D4`).
+- [x] 2.2 Paso `Bundle budget` en el job `verify` de `.github/workflows/ci.yml`, después del build.
 
 ## 3. End-to-end y cierre
 
