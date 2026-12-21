@@ -2,9 +2,9 @@
 
 ## 1. Detalle bajo demanda
 
-- [ ] 1.1 `task-detail-context.tsx`: `loadTaskDetail()` memorizado que olvida la promesa si se rechaza, `lazy()` montado tras la primera apertura (`design.md D1`). Tests: no se renderiza antes de abrir; tras abrir, se queda montado.
-- [ ] 1.2 Precarga en reposo con `requestIdleCallback` y alternativa `setTimeout` (`D2`). Test con temporizadores falsos.
-- [ ] 1.3 Error boundary con toast y reintento en el siguiente `openTask` (`D3`). Test: el primer import falla → toast y la shell sigue; el segundo funciona.
+- [x] 1.1 `task-detail-context.tsx`: `loadTaskDetail()` memorizado que olvida la promesa si se rechaza, `lazy()` montado tras la primera apertura (`design.md D1`). Tests: no se renderiza antes de abrir; tras abrir, se queda montado.
+- [x] 1.2 Precarga en reposo con `requestIdleCallback` y alternativa `setTimeout` (`D2`). Test con temporizadores falsos.
+- [x] 1.3 Error boundary con toast y reintento en el siguiente `openTask` (`D3`). Test: el primer import falla → toast y la shell sigue; el segundo funciona.
 
 ## 2. Presupuesto vigilado
 
