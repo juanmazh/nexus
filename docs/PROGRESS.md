@@ -82,15 +82,15 @@ Leyenda: ⬜ pendiente · 🟡 en curso · 👀 en revisión · ✅ hecho y desp
 | 1.1 | `add-tasks` | ✅ | PR #9 (+ PR del archivo) | `pnpm db:migrate:remote` **antes** del deploy → `pnpm deploy` → comprobar `/tasks` y la captura en el despliegue real y en un **móvil real** |
 | 1.2 | `add-reminders` | ✅ | PR #11 + PR #12 (archivo y arreglo de fechas) | `wrangler secret put TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` → `pnpm db:migrate:remote` **antes** del deploy → `pnpm deploy` → aviso de prueba desde Más y un aviso real en el móvil |
 | 1.3 | `add-pwa` | ✅ | PR #13 | `pnpm deploy` → en Android, Chrome ⋮ › "Instalar aplicación" → comprobar pantalla completa, barra de estado y safe areas |
-| 1.4 | `open-detail-on-capture` | 👀 | PR #14 | `pnpm deploy` → capturar desde Tareas y desde Hoy en el móvil |
-| 1.5 | `add-recurring-reminders` | 👀 | PR #15 | `pnpm db:migrate:remote` (0002: tabla `settings` y dos columnas en `reminders`) **antes** del deploy → `pnpm deploy` → crear "cada 1 h" en una tarea y ver llegar dos avisos → revisar el silencio nocturno en Más |
-| 1.6 | `reload-on-stale-chunk` | 👀 | PR #17 (mergeado) | `pnpm deploy` → con la app abierta en el móvil, hacer otro deploy y entrar en una sección no abierta: debe recargar sola |
+| 1.4 | `open-detail-on-capture` | ✅ | PR #14 | `pnpm deploy` → capturar desde Tareas y desde Hoy en el móvil |
+| 1.5 | `add-recurring-reminders` | ✅ | PR #15 | `pnpm db:migrate:remote` (0002: tabla `settings` y dos columnas en `reminders`) **antes** del deploy → `pnpm deploy` → crear "cada 1 h" en una tarea y ver llegar dos avisos → revisar el silencio nocturno en Más |
+| 1.6 | `reload-on-stale-chunk` | ✅ | PR #17 (mergeado) | `pnpm deploy` → con la app abierta en el móvil, hacer otro deploy y entrar en una sección no abierta: debe recargar sola |
 | — | **Hito v0.1.0** | ✅ | tag `v0.1.0` | Tag `v0.1.0` + una semana de uso real **desde el móvil** |
-| 2.1 | `add-notes` | 👀 | PR #16 (mergeado) | `pnpm install` (marked y dompurify) → `pnpm db:migrate:remote` (0003: tabla `notes`) **antes** del deploy → `pnpm deploy` → en el móvil: capturar una nota en Notas, escribir, salir y volver; buscar sin tilde; fijar |
-| 2.1b | `lazy-task-detail` | 👀 | PR #20 (mergeado) | `pnpm deploy` → abrir una tarea y capturar otra en el móvil |
+| 2.1 | `add-notes` | ✅ | PR #16 (mergeado) | `pnpm install` (marked y dompurify) → `pnpm db:migrate:remote` (0003: tabla `notes`) **antes** del deploy → `pnpm deploy` → en el móvil: capturar una nota en Notas, escribir, salir y volver; buscar sin tilde; fijar |
+| 2.1b | `lazy-task-detail` | ✅ | PR #20 (mergeado) | `pnpm deploy` → abrir una tarea y capturar otra en el móvil |
 | 2.2 | `add-quick-links` | ⬜ | | |
-| 2.3 | `add-home-dashboard` | 👀 | PR #21 (mergeado) | `pnpm deploy` → revisar Hoy en el móvil. El deploy automático sale de este cambio a un `chore/` propio (necesita `CLOUDFLARE_API_TOKEN`) |
-| H.1 | `add-demo-mode` | 👀 | `change/add-demo-mode` | `pnpm build:demo` → `pnpm wrangler deploy -c demo/wrangler.jsonc` (crea el Worker `nexus-demo`) → probar la demo en el móvil |
+| 2.3 | `add-home-dashboard` | ✅ | PR #21 (mergeado) | `pnpm deploy` → revisar Hoy en el móvil. El deploy automático sale de este cambio a un `chore/` propio (necesita `CLOUDFLARE_API_TOKEN`) |
+| H.1 | `add-demo-mode` | ✅ | PR #22 | `pnpm build:demo` → `pnpm wrangler deploy -c demo/wrangler.jsonc` (crea el Worker `nexus-demo`) → probar la demo en el móvil |
 | H.2 | Landing | ✅ | juanmazh.dev #1 | Vive en [juanmazh.dev/nexus](https://juanmazh.dev/nexus/), no en este repo: demo como botón principal, capturas de Hoy, qué hace, cómo está hecha y cómo se trabaja |
 | H.3 | Post técnico | ⬜ | | Cómo está hecha y por qué; se enlaza desde la landing |
 | 3.0 | — | ⬜ | | **Comprar el dominio** (Cloudflare Registrar) |
