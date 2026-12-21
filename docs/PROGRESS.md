@@ -12,9 +12,9 @@
 | Campo | Valor |
 |---|---|
 | **Fase** | 2 — Notas, enlaces y página de inicio (retomado tras la pausa de noviembre) |
-| **Paso / cambio** | 1.4, 1.5, 1.6 y 2.1 **mergeados** (PR #14, #15, #17 y #16). Propuesto `lazy-task-detail` (2.1b) para volver al presupuesto de carga inicial |
-| **Rama** | `change/lazy-task-detail` (propuesta, pendiente de revisión) |
-| **Siguiente acción exacta** | Confirmar en el móvil que producción tiene las notas (si no: `pnpm install`, `pnpm db:migrate:remote` y `pnpm deploy`) → revisar y aprobar `lazy-task-detail` → `/opsx-apply` |
+| **Paso / cambio** | `lazy-task-detail` (2.1b) **implementado y archivado**: carga inicial de 198,4 a **149,7 kB**, y el presupuesto ya lo vigila la CI |
+| **Rama** | `change/lazy-task-detail` (PR abierto) |
+| **Siguiente acción exacta** | Revisar y mergear el PR → `pnpm deploy` → en el móvil, abrir una tarea y capturar otra: el detalle se abre como antes → probar las notas (crear, salir y volver, buscar sin tilde) → proponer `add-home-dashboard` (2.3), adelantado a `add-quick-links` |
 | **Bloqueos** | Ninguno |
 | **Última actualización** | 2026-12-21 · casa |
 
@@ -87,7 +87,7 @@ Leyenda: ⬜ pendiente · 🟡 en curso · 👀 en revisión · ✅ hecho y desp
 | 1.6 | `reload-on-stale-chunk` | 👀 | PR #17 (mergeado) | `pnpm deploy` → con la app abierta en el móvil, hacer otro deploy y entrar en una sección no abierta: debe recargar sola |
 | — | **Hito v0.1.0** | ✅ | tag `v0.1.0` | Tag `v0.1.0` + una semana de uso real **desde el móvil** |
 | 2.1 | `add-notes` | 👀 | PR #16 (mergeado) | `pnpm install` (marked y dompurify) → `pnpm db:migrate:remote` (0003: tabla `notes`) **antes** del deploy → `pnpm deploy` → en el móvil: capturar una nota en Notas, escribir, salir y volver; buscar sin tilde; fijar |
-| 2.1b | `lazy-task-detail` | 🟡 | `change/lazy-task-detail` (propuesta) | — |
+| 2.1b | `lazy-task-detail` | 👀 | `change/lazy-task-detail` | `pnpm deploy` → abrir una tarea y capturar otra en el móvil |
 | 2.2 | `add-quick-links` | ⬜ | | |
 | 2.3 | `add-home-dashboard` | ⬜ | | Configurar el deploy automático (GitHub Actions + `CLOUDFLARE_API_TOKEN`) |
 | 3.0 | — | ⬜ | | **Comprar el dominio** (Cloudflare Registrar) |
@@ -191,7 +191,9 @@ Una línea por sesión: fecha · lugar · qué se hizo · siguiente paso.
 
 - **2026-10-08 · casa** — Pregunta de la persona dueña: "¿se actualiza sola la app?". Sí al abrirla tras un `pnpm deploy`, pero había un hueco: con la app viva en segundo plano, abrir una sección no cargada pedía un fichero JS ya borrado por el deploy. `reload-on-stale-chunk` recarga una vez con `vite:preloadError` (sin bucles: 10 s y sin conexión) y, si aun así falla, muestra un error propio dentro de la shell. Los dos e2e fallan sin el arreglo. → Siguiente: PR, deploy y prueba en el móvil.
 
-- **2026-12-21 · casa** — Retomado tras casi dos meses parado. Estado real: `main` en `8e21907` con #17, #16 mergeados el 26-10 y `chore/ci-hardening` como #18 (este fichero no se actualizó entonces). Verificado en limpio: typecheck, lint, **519 tests**, build y **105 e2e** en verde. Medido: la carga inicial ya estaba en **~200,7 KB**, por encima del presupuesto. Prototipo del detalle bajo demanda: **~151 KB** sin tocar ningún test → propuesto `lazy-task-detail`, que además pone el presupuesto en la CI. Decidido con la persona dueña: el hito es **dejar Nexus enseñable** (demo, capturas, landing y post técnico) y adelantar el dashboard de Hoy frente a los enlaces rápidos. → Siguiente: ver "Ahora mismo".
+- **2026-12-21 · casa** — `lazy-task-detail` implementado por Claude tras aprobar la propuesta. El detalle de la tarea es un chunk propio que se precarga en reposo (`requestIdleCallback`, o 2 s), se monta al abrir la primera tarea y se queda montado para que el cierre siga animándose. Si el chunk no llega y la recarga de `reload-on-stale-chunk` no procede, un toast lo dice, la shell sigue y el siguiente toque vuelve a pedirlo (`lazy()` guarda los rechazos para siempre, así que el componente se recrea). `scripts/check-bundle.mjs` y el paso `Bundle budget` de la CI miden la carga inicial: **149,7 kB** (antes 198,4). Corrección: al retomar dije que el presupuesto estaba superado; con la medida de la CI estaba en el límite, no por encima. → Siguiente: ver "Ahora mismo".
+
+- **2026-12-21 · casa** — Retomado tras casi dos meses parado. Estado real: `main` en `8e21907` con #17, #16 mergeados el 26-10 y `chore/ci-hardening` como #18 (este fichero no se actualizó entonces). Verificado en limpio: typecheck, lint, **519 tests**, build y **105 e2e** en verde. Medido: la carga inicial estaba en **198,4 kB** de 200 (gzip-9; ~200,7 según el informe de Vite). Prototipo del detalle bajo demanda: **~151 KB** sin tocar ningún test → propuesto `lazy-task-detail`, que además pone el presupuesto en la CI. Decidido con la persona dueña: el hito es **dejar Nexus enseñable** (demo, capturas, landing y post técnico) y adelantar el dashboard de Hoy frente a los enlaces rápidos. → Siguiente: ver "Ahora mismo".
 
 - **2026-10-09 · casa** — `add-notes` (2.1) implementado por Claude, empezado antes de la semana de uso por decisión de la persona dueña. Decidido con ella: el título es la primera línea, autoguardado, la barra de captura crea notas en Notas y la nota se lee con formato. Técnico: búsqueda con una columna normalizada y `LIKE` en vez de FTS5 (que no sale en `wrangler d1 export`), cada nota en su ruta `/notes/:id` sin barra de captura, `marked` + DOMPurify solo en el fichero del detalle. Una revisión independiente encontró tres formas de perder texto en el autoguardado (un borrado fallido, un guardado fallido al salir y una recarga fallida en segundo plano); corregidas, con lo no guardado también en `localStorage` hasta que la API lo tiene. **Aviso:** la carga inicial ya estaba en ~197 KB de 200 desde `open-detail-on-capture`, que metió el panel de la tarea en la shell; las notas suman ~1,5 KB. → Siguiente: subir y desplegar; después, cargar el panel de la tarea bajo demanda.
 

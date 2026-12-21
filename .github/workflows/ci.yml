@@ -45,6 +45,12 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # The initial-load budget of docs/DESIGN.md, measured on the build above.
+      # It was only measured by hand before, and went over without anyone
+      # noticing (lazy-task-detail).
+      - name: Bundle budget
+        run: pnpm check:bundle
+
   # A separate job, not another step: a responsive failure is then read in a job
   # called "responsive" instead of inside "lint, typecheck, test and build", and
   # the two run in parallel so the CI does not grow linearly (design.md D10).

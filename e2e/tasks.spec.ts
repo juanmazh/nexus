@@ -158,4 +158,33 @@ test.describe("tasks", () => {
 		// The focus lands on the sheet itself, not on a text field.
 		await expect(overlay.getByLabel("Título")).not.toBeFocused();
 	});
+
+	test("keeps the shell and says so when the code of the detail never arrives", async ({
+		page,
+		tasks,
+		isMobile,
+	}) => {
+		// A deploy with the app open, and the reload does not help either: the
+		// file of the detail is always answered with `index.html`
+		// (lazy-task-detail design.md D3).
+		await page.route(/\/assets\/task-detail-sheet-[^/]+\.js$/, (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: "text/html",
+				body: '<!doctype html><title>Nexus</title><div id="root"></div>',
+			}),
+		);
+		tasks.push(stubTask({ title: "Revisar la factura" }));
+		await gotoRoute(page, "/tasks");
+
+		await page.getByRole("button", { name: /^Revisar la factura/ }).click();
+
+		await expect(
+			page.getByText("No se ha podido abrir la tarea. Inténtalo de nuevo."),
+		).toBeVisible();
+		await expect(page.locator(overlaySlot(isMobile))).toHaveCount(0);
+		await expect(page.locator("[data-slot='capture-bar']")).toBeVisible();
+		await expect(page.getByRole("button", { name: "Completar Revisar la factura" })).toBeEnabled();
+		await expectNoHorizontalScroll(page);
+	});
 });
