@@ -5,6 +5,8 @@ usarse **desde el móvil primero** (instalable como app), en un único Cloudflar
 con Zero Trust y con un coste de **0 €/mes**.
 
 > 🚧 En construcción. El progreso real está en [`docs/PROGRESS.md`](docs/PROGRESS.md).
+>
+> 👉 **Pruébala sin cuenta:** [nexus-demo.juanmazh-dev.workers.dev](https://nexus-demo.juanmazh-dev.workers.dev): la misma app con datos de ejemplo y su API dentro del navegador. Mejor desde el móvil.
 
 ---
 
@@ -83,6 +85,7 @@ verdad, deja el atajo desactivado y pega en `.dev.vars` el **AUD tag** de la apl
 |---|---|
 | `pnpm dev` | Servidor local (Vite + Worker + D1 local) |
 | `pnpm build` | Build de producción |
+| `pnpm build:demo` / `pnpm preview:demo` | Build de la demo pública en `dist/demo` y servirla en local (ADR-012) |
 | `pnpm typecheck` | `tsc` en modo estricto, sin emitir |
 | `pnpm lint` / `pnpm format` | Biome (check / write) |
 | `pnpm test` | Vitest (proyectos `worker` y `web`) |
@@ -92,6 +95,7 @@ verdad, deja el atajo desactivado y pega en `.dev.vars` el **AUD tag** de la apl
 | `pnpm db:migrate:remote` | Aplica migraciones en producción (**solo la persona propietaria**) |
 | `pnpm cf-typegen` | `wrangler types`: regenera los tipos de `Env` |
 | `pnpm deploy` | Despliegue (**solo la persona propietaria o la CI**) |
+| `pnpm wrangler deploy -c demo/wrangler.jsonc` | Despliegue de la demo, después de `pnpm build:demo` (**solo la persona propietaria**) |
 
 `pnpm test:e2e` levanta por su cuenta el build con `vite preview` e intercepta las peticiones a
 `/api/*`, así que no necesita `ACCESS_AUD` ni nada escrito en `.dev.vars`. La primera vez en cada

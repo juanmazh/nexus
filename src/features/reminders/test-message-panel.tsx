@@ -1,3 +1,4 @@
+import { IS_DEMO } from "@/lib/demo";
 import { useSendTestMessage } from "./use-reminders";
 
 /**
@@ -14,7 +15,9 @@ export function TestMessagePanel() {
 				Avisos
 			</h2>
 			<p className="text-sm text-muted-foreground">
-				Manda un mensaje a tu Telegram ahora mismo para comprobar que los recordatorios llegarán.
+				{IS_DEMO
+					? "En la demo no se envía nada a Telegram: el botón responde como lo haría la app real."
+					: "Manda un mensaje a tu Telegram ahora mismo para comprobar que los recordatorios llegarán."}
 			</p>
 			<button
 				type="button"

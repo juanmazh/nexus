@@ -67,7 +67,34 @@ export function MorePage() {
 
 				{/* Last: the health check stays the first thing within reach (shell.spec.ts). */}
 				<QuietHoursPanel />
+
+				{/* The literal and not `IS_DEMO`: it is what lets Rollup drop `src/demo/` from the
+				    normal build (see src/lib/api.ts). */}
+				{import.meta.env.MODE === "demo" ? <ResetDemoPanel /> : null}
 			</div>
 		</>
+	);
+}
+
+/** Back to the example data (add-demo-mode design.md D4). Only in the demo build. */
+function ResetDemoPanel() {
+	return (
+		<section aria-labelledby="demo-titulo" className="flex flex-col gap-3">
+			<h2 id="demo-titulo" className="font-heading text-base font-medium text-foreground">
+				Demo
+			</h2>
+			<p className="text-sm text-muted-foreground">
+				Lo que cambies se guarda solo en esta pestaña. Reiniciar vuelve a los datos de ejemplo.
+			</p>
+			<button
+				type="button"
+				onClick={() => {
+					void import("@/demo").then((demo) => demo.resetDemo());
+				}}
+				className="inline-flex min-h-11 items-center self-start rounded-lg border border-border px-4 text-base font-medium text-foreground active:scale-[0.98]"
+			>
+				Reiniciar demo
+			</button>
+		</section>
 	);
 }
