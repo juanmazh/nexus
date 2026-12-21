@@ -116,7 +116,7 @@
 
 - **Actualizaciones optimistas** con TanStack Query al crear, completar o borrar (con rollback si falla).
 - *Skeletons* con la forma del contenido en lugar de spinners a pantalla completa.
-- Code splitting por ruta. Presupuesto orientativo para la carga inicial: **≤ 200 KB de JS comprimido**.
+- Code splitting por ruta, y también lo que no hace falta para pintar la primera pantalla (el detalle de la tarea). Presupuesto de la carga inicial: **≤ 200 kB de JS comprimido con gzip**, comprobado en la CI con `pnpm check:bundle` (entrada + `modulepreload` de `dist/client/index.html`).
 - Las fuentes, self-hosted y con `font-display: swap`.
 
 ---

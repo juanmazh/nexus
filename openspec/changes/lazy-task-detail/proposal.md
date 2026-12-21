@@ -2,15 +2,15 @@
 
 ## Why
 
-La carga inicial de la app ya **supera** el presupuesto de `docs/DESIGN.md` (≤ 200 KB de JS
-comprimido): el build de `main` del 26-10 pesa **~200,7 KB** según Vite (entrada + los tres chunks
-que precarga). Desde `open-detail-on-capture`, el detalle de la tarea vive en la shell
+La carga inicial de la app está **en el límite** del presupuesto de `docs/DESIGN.md` (≤ 200 kB de JS
+comprimido): el build de `main` pesa **198,4 kB** con gzip-9 y **~200,7 kB** según el informe de
+Vite (entrada + los tres chunks que precarga). Desde `open-detail-on-capture`, el detalle de la tarea vive en la shell
 (`TaskDetailProvider`), así que su formulario, la sección de avisos, los esquemas Zod y el
 `Drawer`/`Dialog` de Base UI se descargan para pintar cualquier sección, aunque no se abra ninguna
 tarea. En un móvil con mala cobertura eso es tiempo de arranque que no aporta nada, y la siguiente
 funcionalidad (el dashboard de Hoy) no tiene sitio.
 
-Además, el presupuesto solo se ha vigilado midiendo a mano en `PROGRESS.md`, y se pasó sin que
+Además, el presupuesto solo se ha vigilado midiendo a mano en `PROGRESS.md`, y llegó al límite sin que
 nada avisara.
 
 ## What Changes

@@ -14,4 +14,4 @@
 ## 3. End-to-end y cierre
 
 - [x] 3.1 `e2e/tasks.spec.ts`: el chunk del detalle falla siempre → al tocar una fila sale el toast, sin scroll horizontal, y la navegación sigue; los e2e existentes del detalle, sin cambios.
-- [ ] 3.2 `docs/DESIGN.md` (el presupuesto lo vigila la CI) y `docs/PROGRESS.md` con la medida final. Definición de hecho de `AGENTS.md §9`.
+- [x] 3.2 `docs/DESIGN.md` (el presupuesto lo vigila la CI) y `docs/PROGRESS.md` con la medida final. Definición de hecho de `AGENTS.md §9`.

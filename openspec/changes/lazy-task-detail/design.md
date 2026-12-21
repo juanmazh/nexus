@@ -8,7 +8,8 @@ con `Drawer` y `Dialog`, y sus dependencias. Medido sobre `main` (`77ce1d2`):
 
 | | Antes | Prototipo |
 |---|---|---|
-| JS inicial (gzip, Vite) | ~200,7 KB | ~151 KB |
+| JS inicial (gzip, informe de Vite) | ~200,7 kB | ~151 kB |
+| JS inicial (gzip-9, `check:bundle`) | 198,4 kB | 149,7 kB |
 | Chunk del detalle | — | 24,6 KB (+ 23,8 KB de esquemas compartidos) |
 
 ## Decisions
@@ -46,7 +47,7 @@ solo para cuando la recarga no procede (sin conexión o recién recargada).
 `scripts/check-bundle.mjs` (Node, sin dependencias): lee `dist/client/index.html`, toma el
 `<script type="module" src>` y cada `<link rel="modulepreload">`, comprime cada fichero con
 `zlib.gzipSync` (nivel 9) y suma. Imprime la tabla y sale con código 1 por encima de
-**200 × 1024 bytes**. Se ejecuta con `pnpm check:bundle` en el job `verify`, después de `pnpm build`.
+**200 000 bytes** (kB decimales, la unidad que imprime Vite y que siempre ha usado `PROGRESS.md`). Se ejecuta con `pnpm check:bundle` en el job `verify`, después de `pnpm build`.
 Se mide con gzip y no brotli porque es lo que publicaba `PROGRESS.md` y lo que muestra Vite.
 
 ## Risks / Trade-offs
