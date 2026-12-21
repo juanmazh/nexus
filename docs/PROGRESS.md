@@ -12,9 +12,9 @@
 | Campo | Valor |
 |---|---|
 | **Fase** | 2 — Notas, enlaces y página de inicio (retomado tras la pausa de noviembre) |
-| **Paso / cambio** | Hito "Nexus enseñable": `add-demo-mode` **implementado y archivado**. `add-home-dashboard` mergeado como #21 |
-| **Rama** | `change/add-demo-mode` (PR abierto) |
-| **Siguiente acción exacta** | Merge del PR (con la CI en verde, lo hace Claude) → `pnpm deploy` (app) → `pnpm build:demo` y `pnpm wrangler deploy -c demo/wrangler.jsonc` (demo) → abrir `nexus-demo.juanmazh-dev.workers.dev` en el móvil → proponer `add-landing` |
+| **Paso / cambio** | Hito "Nexus enseñable": demo publicada (#22) y landing publicada en [juanmazh.dev/nexus](https://juanmazh.dev/nexus/) (H.2, fuera de este repo) |
+| **Rama** | `main` |
+| **Siguiente acción exacta** | Escribir el post técnico de Nexus (H.3) y enlazarlo desde la landing |
 | **Bloqueos** | Ninguno |
 | **Última actualización** | 2026-12-21 · casa |
 
@@ -91,7 +91,8 @@ Leyenda: ⬜ pendiente · 🟡 en curso · 👀 en revisión · ✅ hecho y desp
 | 2.2 | `add-quick-links` | ⬜ | | |
 | 2.3 | `add-home-dashboard` | 👀 | PR #21 (mergeado) | `pnpm deploy` → revisar Hoy en el móvil. El deploy automático sale de este cambio a un `chore/` propio (necesita `CLOUDFLARE_API_TOKEN`) |
 | H.1 | `add-demo-mode` | 👀 | `change/add-demo-mode` | `pnpm build:demo` → `pnpm wrangler deploy -c demo/wrangler.jsonc` (crea el Worker `nexus-demo`) → probar la demo en el móvil |
-| H.2 | `add-landing` | ⬜ | | Capturas reales y enlace a la demo |
+| H.2 | Landing | ✅ | juanmazh.dev #1 | Vive en [juanmazh.dev/nexus](https://juanmazh.dev/nexus/), no en este repo: demo como botón principal, capturas de Hoy, qué hace, cómo está hecha y cómo se trabaja |
+| H.3 | Post técnico | ⬜ | | Cómo está hecha y por qué; se enlaza desde la landing |
 | 3.0 | — | ⬜ | | **Comprar el dominio** (Cloudflare Registrar) |
 | 3.1 | `move-to-custom-domain` | ⬜ | | Custom Domain + aplicación de Access por ruta |
 | 3.2 | `add-blog` | ⬜ | | |
@@ -193,6 +194,8 @@ Una línea por sesión: fecha · lugar · qué se hizo · siguiente paso.
 
 - **2026-10-08 · casa** — Pregunta de la persona dueña: "¿se actualiza sola la app?". Sí al abrirla tras un `pnpm deploy`, pero había un hueco: con la app viva en segundo plano, abrir una sección no cargada pedía un fichero JS ya borrado por el deploy. `reload-on-stale-chunk` recarga una vez con `vite:preloadError` (sin bucles: 10 s y sin conexión) y, si aun así falla, muestra un error propio dentro de la shell. Los dos e2e fallan sin el arreglo. → Siguiente: PR, deploy y prueba en el móvil.
 
+- **2026-12-21 · casa** — Landing publicada. Decidido con la persona dueña: **no** es un sitio `landing/` en este repo (la idea aparcada del 08-10), sino la página que ya existía en `juanmazh.dev/nexus`, ampliada: "Probar la demo" como botón principal, capturas de Hoy sacadas de la demo, y debajo qué hace, cómo está hecha y cómo se trabaja. Así no se duplica el SEO, ADR-001 no cambia y no hace falta un tercer Worker. "Acceder (solo yo)" queda en el pie. Las cifras de la página (tests, kB, ADR, specs) están escritas a mano: actualizarlas si cambian mucho. → Siguiente: ver "Ahora mismo".
+
 - **2026-12-21 · casa** — `add-demo-mode` implementado por Claude (hito "Nexus enseñable", aprobado por la persona dueña con ADR-012). `pnpm build:demo` saca la misma SPA con su API **dentro del navegador**: `src/demo/api.ts` responde como el Worker (mismos esquemas de `shared/`, mismos códigos y mensajes; los avisos vencidos se "envían" o pasan a su siguiente repetición al hacer cada petición), con datos ficticios relativos a ahora y cambios en `sessionStorage`. Banda "Modo demo" con enlace al repo, "Reiniciar demo" en Más. Lección: un `import` estático de la demo, aunque en una rama muerta, metía 27 kB en la carga inicial porque los esquemas se evalúan al importarse; con `import()` y el literal `import.meta.env.MODE` en el propio módulo Rollup lo poda entero, y `pnpm check:demo` lo vigila. → Siguiente: ver "Ahora mismo".
 
 - **2026-12-21 · casa** — `add-home-dashboard` implementado por Claude, adelantado a `add-quick-links` por decisión de la persona dueña. Hoy deja de ser un *placeholder*: bloques Vencidas, Hoy, Próximos avisos (24 h) y Notas fijadas (hasta 5 y "Ver todas"), cada uno con su recuento, que desaparecen si están vacíos. Sin endpoints ni migración: reutiliza `useTasks("todo")` y `useNotes("")` con la caché de Tareas y Notas. Decidido con ella: sin enlaces rápidos (no existen aún), sin próximas ni sin fecha, y el deploy automático a un cambio aparte. Desde hoy **Claude hace los merges** con la CI en verde (`AGENTS.md §10` sigue diciendo lo contrario: pendiente de actualizar). → Siguiente: ver "Ahora mismo".
@@ -237,11 +240,4 @@ Una línea por sesión: fecha · lugar · qué se hizo · siguiente paso.
 ## ❓ Decisiones pendientes
 
 - Nombre del dominio para la fase 3 (`nexus` estará cogido en casi todos los TLD; valorar algo como `juanmazh.dev`, con Nexus en una ruta o subdominio).
-- **Landing pública del proyecto** (idea del 2026-10-08, aparcada). Página para exponer Nexus como proyecto de portfolio con un botón "Acceder" a la app. Planteamiento acordado para cuando se retome:
-  - **Sin login propio:** "Acceder" enlaza a la app y Cloudflare Access hace de login (código por email), coherente con ADR-002. La página de login de Access se puede personalizar con la marca desde Zero Trust.
-  - **La landing como sitio estático aparte en el mismo repo** (`landing/` con su propio `wrangler.jsonc`, HTML + Tailwind con los tokens "olivar", sin React), publicada en su propia URL de `workers.dev`. La app no se toca. Coste 0 € (los assets estáticos no gastan invocaciones). Requiere una ADR nueva, porque ADR-001 dice "un único Worker".
-  - **No** proteger por ruta (`/` pública y `/app/*` tras Access) en `workers.dev`: la documentación de Cloudflare no confirma que las aplicaciones por ruta funcionen en ese hostname.
-  - Con el dominio de la fase 3 solo se asignan dominios (p. ej. `nexus.<dominio>` para la landing y `app.nexus.<dominio>` para la app), sin rehacer nada.
-  - Contenido: capturas reales en móvil y escritorio, el stack, las decisiones clave (ADRs), el enlace al repo y al flujo OpenSpec. Segunda fase opcional: demo pública con datos ficticios reutilizando el stub en memoria de los e2e.
-  - Se haría como un cambio propio de OpenSpec (`add-landing`). Por decidir: cuándo intercalarlo y si se adelanta la compra del dominio.
 - Licencia del repo (MIT si quieres que sea reutilizable; sin licencia si solo quieres enseñarlo).

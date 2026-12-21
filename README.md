@@ -6,7 +6,7 @@ con Zero Trust y con un coste de **0 €/mes**.
 
 > 🚧 En construcción. El progreso real está en [`docs/PROGRESS.md`](docs/PROGRESS.md).
 >
-> 👉 **Pruébala sin cuenta:** [nexus-demo.juanmazh-dev.workers.dev](https://nexus-demo.juanmazh-dev.workers.dev): la misma app con datos de ejemplo y su API dentro del navegador. Mejor desde el móvil.
+> 👉 **Pruébala sin cuenta:** [nexus-demo.juanmazh-dev.workers.dev](https://nexus-demo.juanmazh-dev.workers.dev): la misma app con datos de ejemplo y su API dentro del navegador. Mejor desde el móvil. Qué es y cómo está hecha: [juanmazh.dev/nexus](https://juanmazh.dev/nexus/).
 
 ---
 
