@@ -51,6 +51,11 @@ jobs:
       - name: Bundle budget
         run: pnpm check:bundle
 
+      # The public demo (add-demo-mode): it builds, it carries its API in memory,
+      # and the app above carries none of it.
+      - name: Demo build
+        run: pnpm build:demo && pnpm check:demo
+
   # A separate job, not another step: a responsive failure is then read in a job
   # called "responsive" instead of inside "lint, typecheck, test and build", and
   # the two run in parallel so the CI does not grow linearly (design.md D10).

@@ -9,7 +9,10 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
+		"build:demo": "vite build --mode demo",
+		"preview:demo": "vite preview --mode demo --outDir dist/demo",
 		"check:bundle": "node scripts/check-bundle.mjs",
+		"check:demo": "node scripts/check-demo.mjs",
 		"typecheck": "tsc -b",
 		"lint": "biome check",
 		"format": "biome check --write",

@@ -1,0 +1,21 @@
+// The public demo of Nexus (add-demo-mode, ADR-012): a Worker with static
+// assets only. No `main`, no bindings, no secrets and no Access: the SPA in
+// `dist/demo` answers its own API in memory inside the browser, so there is
+// nothing behind it to protect.
+//
+//   pnpm build:demo && pnpm wrangler deploy -c demo/wrangler.jsonc
+//
+// Only the owner deploys it, like the app (AGENTS.md §4).
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "nexus-demo",
+	"compatibility_date": "2026-12-21",
+	"assets": {
+		"directory": "../dist/demo",
+		// Every route of the SPA answers index.html, as in the app. Static assets
+		// do not count as Worker invocations.
+		"not_found_handling": "single-page-application"
+	},
+	"workers_dev": true,
+	"observability": { "enabled": false }
+}

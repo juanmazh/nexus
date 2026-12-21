@@ -83,10 +83,12 @@ export function seedState(now: number, tz: string): DemoState {
 		repeat_every: repeat?.every ?? null,
 		repeat_unit: repeat?.unit ?? null,
 	});
+	// On the half hour, like a person would set them, not at 18:37.
+	const soon = Math.ceil(now / (HOUR / 2)) * (HOUR / 2);
 	const reminders = [
-		reminder(garage.id, now + 2 * HOUR),
-		reminder(water.id, now + 5 * HOUR, { every: 2, unit: "days" }),
-		reminder(dni.id, now + 26 * HOUR),
+		reminder(garage.id, soon + 2 * HOUR),
+		reminder(water.id, soon + 5 * HOUR, { every: 2, unit: "days" }),
+		reminder(dni.id, soon + 26 * HOUR),
 	];
 
 	const note = (content: string, pinned: boolean, ago: number): DemoNote => ({

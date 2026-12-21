@@ -8,12 +8,12 @@
 
 ## 2. Build de demo
 
-- [ ] 2.1 `src/lib/api.ts` con `fetch` de demo solo en modo `demo` (`D1`); `vite.config.ts` y `pnpm build:demo` → `dist/demo` (`D6`).
-- [ ] 2.2 Banda "Modo demo", "Reiniciar demo" en Más y mensaje del aviso de prueba (`D5`). Tests.
-- [ ] 2.3 `demo/wrangler.jsonc` y `_headers` (`D6`).
+- [x] 2.1 `src/lib/api.ts` con `fetch` de demo solo en modo `demo` (`D1`); `vite.config.ts` y `pnpm build:demo` → `dist/demo` (`D6`).
+- [x] 2.2 Banda "Modo demo", "Reiniciar demo" en Más y mensaje del aviso de prueba (`D5`). Tests.
+- [x] 2.3 `demo/wrangler.jsonc` y `_headers` (`D6`).
 
 ## 3. Garantías, e2e y cierre
 
-- [ ] 3.1 Script y job de la CI (`D7`); el build normal no incluye `src/demo` y sigue en presupuesto.
-- [ ] 3.2 e2e contra `dist/demo` en móvil y escritorio: Hoy lleno al entrar, crear y completar, recargar conserva, "Reiniciar demo" vuelve al inicio; ninguna petición sale de la página.
+- [x] 3.1 Script y job de la CI (`D7`); el build normal no incluye `src/demo` y sigue en presupuesto.
+- [x] 3.2 e2e contra `dist/demo` en móvil y escritorio: Hoy lleno al entrar, crear y completar, recargar conserva, "Reiniciar demo" vuelve al inicio; ninguna petición sale de la página.
 - [ ] 3.3 ADR-012 en `docs/ARCHITECTURE.md`, `README.md` (enlace a la demo) y `docs/PROGRESS.md`. Definición de hecho de `AGENTS.md §9`.

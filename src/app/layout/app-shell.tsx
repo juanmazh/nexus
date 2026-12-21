@@ -5,8 +5,10 @@ import type { NotePageState } from "@/features/notes/note-page";
 import { useCreateNote } from "@/features/notes/use-notes";
 import { TaskDetailProvider, useTaskDetail } from "@/features/tasks/task-detail-context";
 import { useCreateTask } from "@/features/tasks/use-tasks";
+import { IS_DEMO } from "@/lib/demo";
 import { useIsDesktop } from "@/lib/use-media-query";
 import { CaptureBar } from "./capture-bar";
+import { DemoBanner } from "./demo-banner";
 import { Sidebar } from "./sidebar";
 import { TabBar } from "./tab-bar";
 
@@ -94,6 +96,8 @@ function Shell() {
 			{isDesktop ? <Sidebar /> : null}
 
 			<div className="flex min-h-0 min-w-0 flex-1 flex-col">
+				{IS_DEMO ? <DemoBanner /> : null}
+
 				{isDesktop && !inNote ? (
 					<header
 						data-slot="app-header"
