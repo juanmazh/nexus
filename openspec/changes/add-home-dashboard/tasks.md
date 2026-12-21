@@ -2,7 +2,7 @@
 
 ## 1. Selección
 
-- [ ] 1.1 `src/features/today/summary.ts`: `summarizeToday` (`design.md D1`). Tests: vencidas y de hoy en orden de la API; avisos solo en las próximas 24 h y ordenados; completadas fuera; máximo 5 fijadas con `morePinned`; cambio de día en Europe/Madrid.
+- [x] 1.1 `src/features/today/summary.ts`: `summarizeToday` (`design.md D1`). Tests: vencidas y de hoy en orden de la API; avisos solo en las próximas 24 h y ordenados; completadas fuera; máximo 5 fijadas con `morePinned`; cambio de día en Europe/Madrid.
 
 ## 2. Pantalla
 
