@@ -11,5 +11,5 @@
 
 ## 3. End-to-end y cierre
 
-- [ ] 3.1 `e2e/today.spec.ts` en móvil y escritorio: con una vencida, una de hoy, un aviso y una nota fijada se ven los cuatro bloques; completar desde Hoy la quita; sin datos, el estado vacío; sin scroll horizontal y con 44 px.
-- [ ] 3.2 `docs/ARCHITECTURE.md` y `docs/PROGRESS.md`. Definición de hecho de `AGENTS.md §9`.
+- [x] 3.1 `e2e/today.spec.ts` en móvil y escritorio: con una vencida, una de hoy, un aviso y una nota fijada se ven los cuatro bloques; completar desde Hoy la quita; sin datos, el estado vacío; sin scroll horizontal y con 44 px.
+- [x] 3.2 `docs/ARCHITECTURE.md` y `docs/PROGRESS.md`. Definición de hecho de `AGENTS.md §9`.

@@ -91,6 +91,7 @@ y Access protege solo `/admin/*` y `/api/*` mediante una aplicación de Access p
 | `src/lib/use-media-query.ts` | `useSyncExternalStore` sobre `matchMedia`, para el breakpoint de 1024 px |
 | `src/features/*` | Una carpeta por feature con sus componentes, hooks de TanStack Query y tipos |
 | `src/features/tasks/` | `api.ts` (una función por endpoint, tipos derivados del cliente RPC), `use-tasks.ts` (queries y mutaciones optimistas con rollback), `group.ts` (Vencidas / Hoy / Próximas / Sin fecha, sin reordenar), `task-row.tsx`, `task-detail-sheet.tsx` (su propio chunk: lo carga bajo demanda `task-detail-context.tsx`, con precarga en reposo) y `tasks-page.tsx` |
+| `src/features/today/` | `summary.ts` (`summarizeToday`, puro y con `now` inyectado: vencidas y de hoy vía `groupTasks`, avisos de las próximas 24 h, hasta 5 notas fijadas) y `today-page.tsx`, que reutiliza `useTasks("todo")` y `useNotes("")` con las mismas claves de caché que Tareas y Notas: Hoy no añade endpoints |
 | `src/features/notes/` | `notes-page.tsx` (lista y búsqueda), `note-page.tsx` (ver con formato y editar), `use-autosave.ts` (autoguardado sin dos peticiones a la vez) y `markdown.ts` (`marked` + DOMPurify). El detalle es su propio fichero: el renderizador solo se descarga al abrir una nota |
 | `src/lib/datetime.ts` | `APP_TIMEZONE`: la zona con la que la SPA presenta y agrupa las fechas |
 | `src/components/ui/` | Componentes de shadcn/ui |
