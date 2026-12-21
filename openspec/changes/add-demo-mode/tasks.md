@@ -2,9 +2,9 @@
 
 ## 1. API en memoria
 
-- [ ] 1.1 `src/demo/store.ts`: estado, persistencia en `sessionStorage` y reinicio (`design.md D4`). Tests.
-- [ ] 1.2 `src/demo/seed.ts`: datos de ejemplo relativos a `now` (`D3`). Tests: Hoy tiene los cuatro bloques con el seed.
-- [ ] 1.3 `src/demo/api.ts`: tareas, avisos, notas, silencio nocturno, `me` y aviso de prueba, con los esquemas de `shared/` (`D2`). Test de contrato.
+- [x] 1.1 `src/demo/store.ts`: estado, persistencia en `sessionStorage` y reinicio (`design.md D4`). Tests.
+- [x] 1.2 `src/demo/seed.ts`: datos de ejemplo relativos a `now` (`D3`). Tests: Hoy tiene los cuatro bloques con el seed.
+- [x] 1.3 `src/demo/api.ts`: tareas, avisos, notas, silencio nocturno, `me` y aviso de prueba, con los esquemas de `shared/` (`D2`). Test de contrato.
 
 ## 2. Build de demo
 
