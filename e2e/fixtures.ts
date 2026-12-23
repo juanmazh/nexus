@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
+import { createLinkSchema, reorderLinksSchema, updateLinkSchema } from "../shared/links";
 import { normalizeForSearch, noteExcerpt, noteSearchText, noteTitle } from "../shared/notes";
 
 /**
@@ -154,7 +155,32 @@ function noteResponse(note: StubNote) {
 	return { ...note, title: noteTitle(note.content) };
 }
 
+export type StubLink = {
+	id: string;
+	url: string;
+	title: string | null;
+	group: string | null;
+	position: number;
+	created_at: number;
+	updated_at: number;
+};
+
+export function stubLink(url: string, overrides: Partial<StubLink> = {}): StubLink {
+	const now = Date.now();
+	return {
+		id: crypto.randomUUID(),
+		url,
+		title: null,
+		group: null,
+		position: 0,
+		created_at: now,
+		updated_at: now,
+		...overrides,
+	};
+}
+
 export type StubState = {
+	links: StubLink[];
 	tasks: StubTask[];
 	reminders: StubReminder[];
 	/** Boxed so a test can read what the page saved: `api.settings.quiet`. */
@@ -169,6 +195,7 @@ export async function stubApi(
 		reminders: [],
 		settings: { quiet: { start: "23:00", end: "08:00" } },
 		notes: [],
+		links: [],
 	},
 ): Promise<StubState> {
 	const { tasks, reminders } = state;
@@ -262,6 +289,62 @@ export async function stubApi(
 				}
 			}
 			return json(200, noteResponse(note));
+		}
+
+		// The same schemas as the Worker, so a refused address is refused here too.
+		const { links } = state;
+		const sortedLinks = () => [...links].sort((a, b) => a.position - b.position);
+		const invalid = (message: string) =>
+			json(400, { error: { code: "validation_error", message } });
+		if (pathname.endsWith("/api/links")) {
+			if (request.method() === "POST") {
+				const parsed = createLinkSchema.safeParse(request.postDataJSON());
+				if (!parsed.success) {
+					return invalid(parsed.error.issues[0]?.message ?? "");
+				}
+				const link = stubLink(parsed.data.url, {
+					title: parsed.data.title ?? null,
+					group: parsed.data.group ?? null,
+					position: Math.max(-1, ...links.map((item) => item.position)) + 1,
+				});
+				links.push(link);
+				return json(201, link);
+			}
+			return json(200, sortedLinks());
+		}
+		if (pathname.endsWith("/api/links/order")) {
+			const parsed = reorderLinksSchema.safeParse(request.postDataJSON());
+			if (!parsed.success || parsed.data.ids.length !== links.length) {
+				return invalid("El orden no coincide con los enlaces guardados.");
+			}
+			parsed.data.ids.forEach((linkId, position) => {
+				const link = links.find((item) => item.id === linkId);
+				if (link) {
+					link.position = position;
+				}
+			});
+			return json(200, sortedLinks());
+		}
+		const linkId = pathname.match(/\/api\/links\/([^/]+)$/)?.[1];
+		if (linkId !== undefined) {
+			const index = links.findIndex((item) => item.id === linkId);
+			const link = links[index];
+			if (link === undefined) {
+				return json(404, { error: { code: "not_found", message: "Este enlace ya no existe." } });
+			}
+			if (request.method() === "DELETE") {
+				links.splice(index, 1);
+				return route.fulfill({ status: 204 });
+			}
+			const parsed = updateLinkSchema.safeParse(request.postDataJSON());
+			if (!parsed.success) {
+				return invalid(parsed.error.issues[0]?.message ?? "");
+			}
+			Object.assign(
+				link,
+				Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined)),
+			);
+			return json(200, link);
 		}
 
 		if (pathname.endsWith("/api/settings/quiet-hours")) {
@@ -399,11 +482,11 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
 		/**
 		 * The tables and code blocks of a note scroll sideways on their own, on
 		 * purpose: content past the edge is reached by scrolling them, not cut
-		 * off. Only those. Any box with `overflow-y: auto` (the content column,
+		 * off. So does the row of links on Hoy (add-quick-links). Only those. Any box with `overflow-y: auto` (the content column,
 		 * the scroll box of a sheet) also computes `overflow-x: auto`, so
 		 * trusting the computed style would hide a real overflow inside them.
 		 */
-		const OWN_SCROLLERS = ".markdown table, .markdown pre";
+		const OWN_SCROLLERS = ".markdown table, .markdown pre, [data-slot='today-links']";
 		const inOwnScroller = (element: HTMLElement): boolean => {
 			const box = element.parentElement?.closest<HTMLElement>(OWN_SCROLLERS);
 			if (!box) {
@@ -512,6 +595,7 @@ export const test = base.extend<{
 	tasks: StubTask[];
 	reminders: StubReminder[];
 	notes: StubNote[];
+	links: StubLink[];
 }>({
 	// Automatic, so every test runs against the stub whether it reads the state
 	// or not. One state per test: seed it before navigating, read it after acting.
@@ -529,6 +613,9 @@ export const test = base.extend<{
 	},
 	notes: async ({ api }, use) => {
 		await use(api.notes);
+	},
+	links: async ({ api }, use) => {
+		await use(api.links);
 	},
 });
 

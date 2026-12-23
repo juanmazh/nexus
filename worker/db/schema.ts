@@ -118,3 +118,22 @@ export const notes = sqliteTable(
 		index("notes_pinned_updated_at_idx").on(table.pinned, table.updated_at),
 	],
 );
+
+/**
+ * Quick links (add-quick-links). `position` is the manual order, rewritten as a
+ * whole by `PUT /api/links/order`, so it never has gaps or ties. The column is
+ * `group_name` because `group` is an SQL keyword; the API calls it `group`.
+ */
+export const links = sqliteTable(
+	"links",
+	{
+		id: text("id").primaryKey(),
+		url: text("url").notNull(),
+		title: text("title"),
+		group: text("group_name"),
+		position: integer("position", { mode: "number" }).notNull(),
+		created_at: integer("created_at", { mode: "number" }).notNull(),
+		updated_at: integer("updated_at", { mode: "number" }).notNull(),
+	},
+	(table) => [index("links_position_idx").on(table.position)],
+);

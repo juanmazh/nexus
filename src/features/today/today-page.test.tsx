@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
 	tasks: vi.fn(),
 	patch: vi.fn(),
 	notes: vi.fn(),
+	links: vi.fn(),
 }));
 
 vi.mock("@/lib/api", () => ({
@@ -18,6 +19,7 @@ vi.mock("@/lib/api", () => ({
 		api: {
 			tasks: Object.assign({ $get: api.tasks }, { ":id": { $patch: api.patch } }),
 			notes: { $get: api.notes },
+			links: { $get: api.links },
 		},
 	},
 }));
@@ -25,6 +27,10 @@ vi.mock("@/lib/api", () => ({
 // Wednesday 7 October 2026, 18:00 in Madrid.
 const NOW = Date.UTC(2026, 9, 7, 16, 0);
 const HOUR = 60 * 60 * 1000;
+
+function quickLink(url: string, title: string | null, group: string | null, position: number) {
+	return { id: crypto.randomUUID(), url, title, group, position, created_at: 0, updated_at: 0 };
+}
 
 function note(title: string, pinned = true) {
 	return { id: crypto.randomUUID(), title, pinned, updated_at: 0, excerpt: "" };
@@ -51,6 +57,7 @@ beforeEach(() => {
 	vi.setSystemTime(NOW);
 	api.tasks.mockResolvedValue(okJson([]));
 	api.notes.mockResolvedValue(okJson([]));
+	api.links.mockResolvedValue(okJson([]));
 });
 
 afterEach(() => {
@@ -195,5 +202,38 @@ describe("TodayPage", () => {
 			expect(element.style.width).toBe("");
 			expect(element.style.minWidth).toBe("");
 		}
+	});
+
+	it("shows the links above everything else, in their order, opening in a new tab", async () => {
+		api.links.mockResolvedValue(
+			okJson([
+				quickLink("https://banco.example/", "Banco", null, 0),
+				quickLink("https://www.correo.example/", null, null, 1),
+			]),
+		);
+		api.tasks.mockResolvedValue(okJson([makeTask({ title: "Vencida", due_at: NOW - 30 * HOUR })]));
+		renderToday();
+
+		const block = await screen.findByRole("region", { name: /Enlaces/ });
+		const links = within(within(block).getByRole("list", { name: "Enlaces" })).getAllByRole("link");
+		expect(links.map((link) => link.textContent)).toEqual(["BBanco", "Ccorreo.example"]);
+		expect(links[0]).toHaveAttribute("target", "_blank");
+		expect(links[0]).toHaveAttribute("rel", "noopener noreferrer");
+		expect(within(block).getByRole("link", { name: "Gestionar" })).toHaveAttribute(
+			"href",
+			"/more/links",
+		);
+		const regions = screen
+			.getAllByRole("region")
+			.map((region) => region.getAttribute("aria-labelledby"));
+		expect(regions.indexOf("hoy-enlaces")).toBeLessThan(regions.indexOf("hoy-vencidas"));
+	});
+
+	it("does not count the links as something pending", async () => {
+		api.links.mockResolvedValue(okJson([quickLink("https://banco.example/", "Banco", null, 0)]));
+		renderToday();
+
+		expect(await screen.findByText("Nada pendiente para hoy")).toBeInTheDocument();
+		expect(screen.getByRole("region", { name: /Enlaces/ })).toBeInTheDocument();
 	});
 });

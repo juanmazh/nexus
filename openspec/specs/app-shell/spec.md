@@ -48,11 +48,11 @@ contenido SHALL volver al principio, de modo que el título quede siempre visibl
 
 ### Requirement: Barra de captura que crea tareas
 
-La aplicación SHALL mantener una barra de captura visible en todo momento, salvo en el detalle de una
-nota: encima de la barra de pestañas por debajo de 1024 px y en la cabecera a partir de 1024 px,
-enfocable con la tecla `N`. Enviar un texto SHALL crear una tarea con ese título, sin fecha, con
-actualización optimista y sin perder el texto si la API falla, desde cualquier sección salvo la lista
-de **Notas**, donde SHALL crear una nota (ver la capacidad `notes`).
+La aplicación SHALL mantener una barra de captura visible salvo en el detalle de una nota: encima
+de la barra de pestañas por debajo de 1024 px y en la cabecera a partir de 1024 px, enfocable con la
+tecla `N`. Enviar un texto SHALL crear una tarea sin fecha, con actualización optimista y sin perder
+el texto si la API falla. En la lista de Notas SHALL crear una nota (`notes`) y en Enlaces un enlace
+(`quick-links`).
 
 #### Scenario: La acción de capturar está al alcance del pulgar (360 px)
 
@@ -77,7 +77,7 @@ de **Notas**, donde SHALL crear una nota (ver la capacidad `notes`).
 
 #### Scenario: Capturar una tarea desde cualquier sección
 
-- **WHEN** se escribe un texto en la barra de captura y se envía fuera de la lista de Notas
+- **WHEN** se escribe un texto en la barra de captura y se envía fuera de la lista de Notas y de Enlaces
 - **THEN** se crea una tarea con ese título y sin fecha de vencimiento
 - **AND** la tarea aparece en la lista antes de que la API responda
 - **AND** tras la respuesta la barra queda vacía
@@ -102,6 +102,12 @@ de **Notas**, donde SHALL crear una nota (ver la capacidad `notes`).
 
 - **WHEN** se abre el detalle de una nota
 - **THEN** la barra de captura no se muestra y la navegación sigue visible
+
+#### Scenario: En Enlaces captura enlaces
+
+- **WHEN** se está en la sección Enlaces
+- **THEN** la barra de captura invita a pegar una dirección
+- **AND** enviarla crea un enlace en lugar de una tarea
 
 ### Requirement: Estados de cada sección
 

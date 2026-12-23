@@ -29,6 +29,13 @@
       "when": 1791549693703,
       "tag": "0003_omniscient_spirit",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798062291536,
+      "tag": "0004_next_blackheart",
+      "breakpoints": true
     }
   ]
 }

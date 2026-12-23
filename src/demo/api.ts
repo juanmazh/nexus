@@ -1,5 +1,11 @@
 import { dueDateToEpochMs, localDateTimeToEpochMs } from "@shared/dates";
 import {
+	createLinkSchema,
+	LINK_LIST_LIMIT,
+	reorderLinksSchema,
+	updateLinkSchema,
+} from "@shared/links";
+import {
 	createNoteSchema,
 	NOTE_LIST_LIMIT,
 	normalizeForSearch,
@@ -124,6 +130,12 @@ export function createDemoFetch({
 	const listed = (task: DemoTask) => ({ ...task, next_reminder_at: nextReminderAt(task.id) });
 
 	const findTask = (id: string) => state.tasks.find((task) => task.id === id);
+
+	function sortedLinks() {
+		return [...state.links]
+			.sort((a, b) => a.position - b.position || a.created_at - b.created_at)
+			.slice(0, LINK_LIST_LIMIT);
+	}
 
 	async function handle(request: Request): Promise<Response> {
 		const url = new URL(request.url);
@@ -374,6 +386,84 @@ export function createDemoFetch({
 				write();
 			}
 			return done(json(note));
+		}
+
+		if (path === "/api/links") {
+			if (method === "POST") {
+				const body = parse(createLinkSchema, await readJson(request));
+				if (body instanceof Response) {
+					return done(body);
+				}
+				const position = Math.max(-1, ...state.links.map((item) => item.position)) + 1;
+				const link = {
+					id: crypto.randomUUID(),
+					url: body.url,
+					title: body.title ?? null,
+					group: body.group ?? null,
+					position,
+					created_at: at,
+					updated_at: at,
+				};
+				state.links.push(link);
+				write();
+				return done(json(link, 201));
+			}
+			return done(json(sortedLinks()));
+		}
+
+		if (path === "/api/links/order") {
+			const body = parse(reorderLinksSchema, await readJson(request));
+			if (body instanceof Response) {
+				return done(body);
+			}
+			const known = new Set(state.links.map((item) => item.id));
+			if (body.ids.length !== known.size || body.ids.some((id) => !known.has(id))) {
+				return done(
+					error(
+						400,
+						"validation_error",
+						"El orden no coincide con los enlaces guardados. Recarga e inténtalo de nuevo.",
+					),
+				);
+			}
+			body.ids.forEach((id, position) => {
+				const link = state.links.find((item) => item.id === id);
+				if (link) {
+					link.position = position;
+				}
+			});
+			write();
+			return done(json(sortedLinks()));
+		}
+
+		const linkId = path.match(/^\/api\/links\/([^/]+)$/)?.[1];
+		if (linkId !== undefined) {
+			const index = state.links.findIndex((item) => item.id === linkId);
+			const link = state.links[index];
+			if (!link) {
+				return done(error(404, "not_found", "Este enlace ya no existe."));
+			}
+			if (method === "DELETE") {
+				state.links.splice(index, 1);
+				write();
+				return done(noContent());
+			}
+			const body = parse(updateLinkSchema, await readJson(request));
+			if (body instanceof Response) {
+				return done(body);
+			}
+			if (body.url !== undefined) {
+				link.url = body.url;
+			}
+			if (body.title !== undefined) {
+				link.title = body.title;
+			}
+			if (body.group !== undefined) {
+				link.group = body.group;
+			}
+			link.updated_at = at;
+			write();
+			return done(json(link));
 		}
 
 		return done(error(404, "not_found", "Esa ruta no existe."));

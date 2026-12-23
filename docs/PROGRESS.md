@@ -11,12 +11,12 @@
 
 | Campo | Valor |
 |---|---|
-| **Fase** | 2 — Notas, enlaces y página de inicio (retomado tras la pausa de noviembre) |
-| **Paso / cambio** | Hito "Nexus enseñable": demo publicada (#22) y landing publicada en [juanmazh.dev/nexus](https://juanmazh.dev/nexus/) (H.2, fuera de este repo) |
-| **Rama** | `main` |
-| **Siguiente acción exacta** | Escribir el post técnico de Nexus (H.3) y enlazarlo desde la landing |
+| **Fase** | 2 — Notas, enlaces y página de inicio: completa con `add-quick-links` |
+| **Paso / cambio** | `add-quick-links` **implementado y archivado** (2.2). El post técnico (H.3) queda aplazado hasta que la web tenga más contenido |
+| **Rama** | `change/add-quick-links` (PR abierto) |
+| **Siguiente acción exacta** | Merge del PR con la CI en verde → `pnpm db:migrate:remote` (**persona dueña**, 0004) → `pnpm deploy` y demo → probar Enlaces en el móvil |
 | **Bloqueos** | Ninguno |
-| **Última actualización** | 2026-12-21 · casa |
+| **Última actualización** | 2026-12-23 · casa |
 
 ---
 
@@ -88,7 +88,7 @@ Leyenda: ⬜ pendiente · 🟡 en curso · 👀 en revisión · ✅ hecho y desp
 | — | **Hito v0.1.0** | ✅ | tag `v0.1.0` | Tag `v0.1.0` + una semana de uso real **desde el móvil** |
 | 2.1 | `add-notes` | ✅ | PR #16 (mergeado) | `pnpm install` (marked y dompurify) → `pnpm db:migrate:remote` (0003: tabla `notes`) **antes** del deploy → `pnpm deploy` → en el móvil: capturar una nota en Notas, escribir, salir y volver; buscar sin tilde; fijar |
 | 2.1b | `lazy-task-detail` | ✅ | PR #20 (mergeado) | `pnpm deploy` → abrir una tarea y capturar otra en el móvil |
-| 2.2 | `add-quick-links` | ⬜ | | |
+| 2.2 | `add-quick-links` | ✅ | PR (abierto) | `pnpm db:migrate:remote` (0004: tabla `links`) **antes** del deploy → `pnpm deploy` → en el móvil: pegar una dirección en Más › Enlaces, ordenar y abrirla desde Hoy |
 | 2.3 | `add-home-dashboard` | ✅ | PR #21 (mergeado) | `pnpm deploy` → revisar Hoy en el móvil. El deploy automático sale de este cambio a un `chore/` propio (necesita `CLOUDFLARE_API_TOKEN`) |
 | H.1 | `add-demo-mode` | ✅ | PR #22 | `pnpm build:demo` → `pnpm wrangler deploy -c demo/wrangler.jsonc` (crea el Worker `nexus-demo`) → probar la demo en el móvil |
 | H.2 | Landing | ✅ | juanmazh.dev #1 | Vive en [juanmazh.dev/nexus](https://juanmazh.dev/nexus/), no en este repo: demo como botón principal, capturas de Hoy, qué hace, cómo está hecha y cómo se trabaja |
@@ -193,6 +193,8 @@ Una línea por sesión: fecha · lugar · qué se hizo · siguiente paso.
 - **2026-10-08 · casa** — `add-recurring-reminders` implementado por Claude. Un periódico es un recordatorio con `repeat_every`/`repeat_unit` que, en vez de cerrarse al enviarse, pasa a su siguiente repetición: horas reales o días a la misma hora de reloj, la primera posterior a ahora (sin ráfagas tras una parada) y fuera del silencio nocturno (23:00–08:00 por defecto, configurable o desactivable en Más; nunca mueve la primera vez). Al tercer fallo se pierde esa repetición, no la serie. La franja viaja en la misma consulta del cron (`LEFT JOIN settings`), así que el presupuesto de subpeticiones no cambia. Rama apilada sobre `open-detail-on-capture` para no pisar este fichero. → Siguiente: PR de la 1.4, rebase de esta, migración remota y deploy.
 
 - **2026-10-08 · casa** — Pregunta de la persona dueña: "¿se actualiza sola la app?". Sí al abrirla tras un `pnpm deploy`, pero había un hueco: con la app viva en segundo plano, abrir una sección no cargada pedía un fichero JS ya borrado por el deploy. `reload-on-stale-chunk` recarga una vez con `vite:preloadError` (sin bucles: 10 s y sin conexión) y, si aun así falla, muestra un error propio dentro de la shell. Los dos e2e fallan sin el arreglo. → Siguiente: PR, deploy y prueba en el móvil.
+
+- **2026-12-23 · casa** — `add-quick-links` implementado por Claude tras aprobar la propuesta (cierra la Fase 2). Enlaces vive en Más (`/more/links`, así Más queda marcada) y no en una quinta pestaña; en Hoy es una fila compacta arriba del todo que no cuenta como pendiente. URL, título opcional (si no, el dominio) y grupo libre; orden con Subir/Bajar dentro de cada grupo y enviado completo; solo `http`/`https`, validado en cliente y Worker; sin favicons de terceros. Lección repetida: importar `shared/links.ts` (zod) desde la barra de captura subía la carga inicial de 149,8 a 175,9 kB; la normalización sin zod pasó a `shared/link-url.ts` y queda en **152,0 kB**. Límite conocido: el orden de los grupos es el de su primer enlace y no se puede mover un grupo entero. → Siguiente: ver "Ahora mismo".
 
 - **2026-12-21 · casa** — Landing publicada. Decidido con la persona dueña: **no** es un sitio `landing/` en este repo (la idea aparcada del 08-10), sino la página que ya existía en `juanmazh.dev/nexus`, ampliada: "Probar la demo" como botón principal, capturas de Hoy sacadas de la demo, y debajo qué hace, cómo está hecha y cómo se trabaja. Así no se duplica el SEO, ADR-001 no cambia y no hace falta un tercer Worker. "Acceder (solo yo)" queda en el pie. Las cifras de la página (tests, kB, ADR, specs) están escritas a mano: actualizarlas si cambian mucho. → Siguiente: ver "Ahora mismo".
 

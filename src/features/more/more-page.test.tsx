@@ -51,7 +51,12 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 
 function renderPage() {
-	return render(<MorePage />, { wrapper: Wrapper });
+	return render(
+		<MemoryRouter>
+			<MorePage />
+		</MemoryRouter>,
+		{ wrapper: Wrapper },
+	);
 }
 
 afterEach(() => {

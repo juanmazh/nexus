@@ -60,6 +60,7 @@ y Access protege solo `/admin/*` y `/api/*` mediante una aplicación de Access p
 | `routes/tasks.ts` | `GET`/`POST /api/tasks` y `PATCH`/`DELETE /api/tasks/:id`. Valida json, query y param con los esquemas de `shared/tasks.ts` y responde `400`/`404`/`405` con la forma `{ error: { code, message } }`. Un `PATCH` con `status` pasa por `updateTaskStatus` |
 | `routes/reminders.ts` | `GET`/`POST /api/tasks/:id/reminders` y `DELETE /api/reminders/:id` (cancela, no borra). Cada resultado del servicio se traduce a `400`/`404`/`409` |
 | `routes/notes.ts` | `GET`/`POST /api/notes` (`?q=` busca) y `GET`/`PATCH`/`DELETE /api/notes/:id` |
+| `routes/links.ts` | `GET`/`POST /api/links`, `PUT /api/links/order` (el orden completo; 400 si no nombra exactamente los enlaces guardados) y `PATCH`/`DELETE /api/links/:id` |
 | `routes/settings.ts` | `GET`/`PUT /api/settings/quiet-hours`: la franja de silencio de los avisos periódicos (`null` la desactiva) |
 | `routes/telegram.ts` | `POST /api/telegram/test`: aviso de prueba al momento; `204`, `503` sin secretos o `502` con el error saneado |
 | `services/*` | Lógica de negocio. Recibe `db` y datos ya validados. Testeable sin HTTP |
@@ -71,6 +72,7 @@ y Access protege solo `/admin/*` y `/api/*` mediante una aplicación de Access p
 | `db/client.ts` | `createDb(env)`: la instancia de Drizzle sobre el binding `DB` |
 | `shared/tasks.ts` | Esquemas Zod de la tarea, compartidos por el Worker (validación) y la SPA (formulario de detalle) |
 | `shared/dates.ts` | `dueDateToEpochMs`, `zonedDayStart`, `zonedDayNumber` y `localDateTimeToEpochMs`: la única regla de "qué día y qué hora es" en `Europe/Madrid`. La hora que no existe en marzo se rechaza; la que se repite en octubre se toma la primera vez |
+| `shared/link-url.ts`, `shared/links.ts` | Enlaces: `normalizeLinkUrl` (solo `http`/`https`, `https://` por defecto), `linkLabel` y `groupLinks` sin zod, para que la barra de captura no meta zod en la carga inicial; los esquemas de la API en `links.ts` |
 | `shared/notes.ts` | `noteTitle`, `noteBody`, `noteExcerpt`, `normalizeForSearch` y `likePattern`, y los esquemas de la API de notas |
 | `shared/recurrence.ts` | `nextOccurrence`, `isQuiet` y `describeInterval`: cuándo toca la siguiente repetición (horas reales, días a la misma hora de reloj), sin ráfagas y fuera de la franja de silencio |
 | `shared/reminders.ts`, `shared/format.ts` | Esquemas del recordatorio; formato de fecha y hora común al mensaje de Telegram y a la SPA |
@@ -92,6 +94,7 @@ y Access protege solo `/admin/*` y `/api/*` mediante una aplicación de Access p
 | `src/features/*` | Una carpeta por feature con sus componentes, hooks de TanStack Query y tipos |
 | `src/features/tasks/` | `api.ts` (una función por endpoint, tipos derivados del cliente RPC), `use-tasks.ts` (queries y mutaciones optimistas con rollback), `group.ts` (Vencidas / Hoy / Próximas / Sin fecha, sin reordenar), `task-row.tsx`, `task-detail-sheet.tsx` (su propio chunk: lo carga bajo demanda `task-detail-context.tsx`, con precarga en reposo) y `tasks-page.tsx` |
 | `src/features/today/` | `summary.ts` (`summarizeToday`, puro y con `now` inyectado: vencidas y de hoy vía `groupTasks`, avisos de las próximas 24 h, hasta 5 notas fijadas) y `today-page.tsx`, que reutiliza `useTasks("todo")` y `useNotes("")` con las mismas claves de caché que Tareas y Notas: Hoy no añade endpoints |
+| `src/features/links/` | `links-page.tsx` (`/more/links`, su propio chunk: grupos, Subir/Bajar, detalle en `link-dialog.tsx`), `today-links.tsx` (la fila de Hoy) y `use-links.ts` (el orden es optimista y se envía completo). Sin favicons de terceros: inicial en un círculo (`link-avatar.tsx`) |
 | `src/demo/` | Solo en el build de demo (ADR-012): `api.ts` (la API en memoria como `fetch`, con los esquemas de `shared/`), `seed.ts` (datos de ejemplo ficticios relativos a ahora) y `store.ts` (`sessionStorage`). `src/lib/demo.ts` expone `IS_DEMO` para la banda y los textos |
 | `src/features/notes/` | `notes-page.tsx` (lista y búsqueda), `note-page.tsx` (ver con formato y editar), `use-autosave.ts` (autoguardado sin dos peticiones a la vez) y `markdown.ts` (`marked` + DOMPurify). El detalle es su propio fichero: el renderizador solo se descarga al abrir una nota |
 | `src/lib/datetime.ts` | `APP_TIMEZONE`: la zona con la que la SPA presenta y agrupa las fechas |
@@ -277,6 +280,19 @@ Sin fila, la franja es 23:00–08:00.
 salen en `wrangler d1 export` (y el backup del backlog depende de eso) y Drizzle no las genera. A esta
 escala (una persona, cientos de notas) recorrer la tabla cuesta milisegundos; si algún día no basta,
 se añade FTS5 sin cambiar la API (`add-notes` design.md D2).
+
+### `links`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | text PK | `crypto.randomUUID()` |
+| `url` | text NOT NULL | normalizada por `shared/link-url.ts`: solo `http`/`https`, ≤ 2048 caracteres |
+| `title` | text | opcional, ≤ 80; sin título se muestra el dominio sin `www.` |
+| `group_name` | text | opcional, ≤ 40 (`group` en la API: `group` es palabra reservada de SQL) |
+| `position` | integer NOT NULL | orden manual; `PUT /api/links/order` la reescribe entera, sin huecos ni empates |
+| `created_at` / `updated_at` | integer NOT NULL | epoch ms UTC |
+
+Índice: `(position)`.
 
 ---
 

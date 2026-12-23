@@ -1,7 +1,7 @@
 import { dueDateToEpochMs, epochMsToDueDate } from "@shared/dates";
 import { noteTitle } from "@shared/notes";
 import { DEFAULT_QUIET_HOURS } from "@shared/recurrence";
-import type { DemoNote, DemoReminder, DemoState, DemoTask } from "./store";
+import type { DemoLink, DemoNote, DemoReminder, DemoState, DemoTask } from "./store";
 
 /**
  * The example data of the demo (add-demo-mode design.md D3), dated from `now`
@@ -122,5 +122,27 @@ export function seedState(now: number, tz: string): DemoState {
 		),
 	];
 
-	return { tasks, reminders, notes, quiet: { ...DEFAULT_QUIET_HOURS } };
+	// Public sites that exist, so a tap in the demo opens something real.
+	const link = (
+		url: string,
+		title: string | null,
+		group: string | null,
+		position: number,
+	): DemoLink => ({
+		id: crypto.randomUUID(),
+		url,
+		title,
+		group,
+		position,
+		created_at: now - 10 * DAY,
+		updated_at: now - 10 * DAY,
+	});
+	const links = [
+		link("https://github.com/juanmazh/nexus", "Código de Nexus", "Proyectos", 0),
+		link("https://developers.cloudflare.com/workers/", "Docs de Workers", "Proyectos", 1),
+		link("https://www.aemet.es/", "El tiempo", null, 2),
+		link("https://www.rtve.es/noticias/", "Noticias", null, 3),
+	];
+
+	return { tasks, reminders, notes, links, quiet: { ...DEFAULT_QUIET_HOURS } };
 }
