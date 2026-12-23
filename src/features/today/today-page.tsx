@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import { ViewHeader } from "@/app/layout/view-header";
 import { EmptyState } from "@/components/empty-state";
 import { SkeletonList } from "@/components/skeleton";
+import { TodayLinks } from "@/features/links/today-links";
+import { useLinks } from "@/features/links/use-links";
 import type { ListedNote } from "@/features/notes/api";
 import { useNotes } from "@/features/notes/use-notes";
 import type { Task } from "@/features/tasks/api";
@@ -27,6 +29,7 @@ import { summarizeToday } from "./summary";
 export function TodayPage() {
 	const tasks = useTasks("todo");
 	const notes = useNotes("");
+	const links = useLinks();
 	const setStatus = useSetTaskStatus();
 	const { openTask } = useTaskDetail();
 
@@ -63,6 +66,13 @@ export function TodayPage() {
 			<div className="px-4">
 				<NowMarker />
 			</div>
+
+			{/* For tapping and leaving, so above everything else; it does not count as
+			    something pending, and while it loads it takes no room (add-quick-links). */}
+			{links.data && links.data.length > 0 ? <TodayLinks links={links.data} /> : null}
+			{links.isError ? (
+				<LoadError message="No se han podido cargar los enlaces." onRetry={links.refetch} />
+			) : null}
 
 			{tasks.isPending ? <Loading label="Cargando las tareas…" /> : null}
 			{tasks.isError ? (

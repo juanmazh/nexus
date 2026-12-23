@@ -41,10 +41,21 @@ export type DemoNote = {
 	updated_at: number;
 };
 
+export type DemoLink = {
+	id: string;
+	url: string;
+	title: string | null;
+	group: string | null;
+	position: number;
+	created_at: number;
+	updated_at: number;
+};
+
 export type DemoState = {
 	tasks: DemoTask[];
 	reminders: DemoReminder[];
 	notes: DemoNote[];
+	links: DemoLink[];
 	quiet: QuietHours;
 };
 
@@ -74,6 +85,8 @@ export function loadState(storage: StorageAccess = browserStorage): DemoState | 
 			tasks: parsed.tasks,
 			reminders: parsed.reminders,
 			notes: parsed.notes,
+			// A session saved before the links existed simply has none.
+			links: Array.isArray(parsed.links) ? parsed.links : [],
 			quiet: parsed.quiet ?? null,
 		};
 	} catch {

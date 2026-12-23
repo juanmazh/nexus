@@ -32,7 +32,13 @@ test.describe("demo", () => {
 
 		await expect(page.locator("[data-slot='demo-banner']")).toContainText("Modo demo");
 		const headings = page.locator("[data-slot='today-block'] h2");
-		await expect(headings).toHaveText([/^Vencidas/, /^Hoy/, /^Próximos avisos/, /^Notas fijadas/]);
+		await expect(headings).toHaveText([
+			/^Enlaces/,
+			/^Vencidas/,
+			/^Hoy/,
+			/^Próximos avisos/,
+			/^Notas fijadas/,
+		]);
 		await expect(page.locator("[data-slot='capture-bar']").first()).toBeVisible();
 		await expectNoHorizontalScroll(page);
 		await expectTactileTargets(page.getByRole("link", { name: "Ver el código" }));

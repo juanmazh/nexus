@@ -15,7 +15,7 @@ const TZ = "Europe/Madrid";
 const NOW = Date.UTC(2026, 9, 7, 16, 0);
 const HOUR = 60 * 60 * 1000;
 
-function setup(state: DemoState = { tasks: [], reminders: [], notes: [], quiet: null }) {
+function setup(state: DemoState = { tasks: [], reminders: [], notes: [], links: [], quiet: null }) {
 	let clock = NOW;
 	let writes = 0;
 	const fetch = createDemoFetch({
@@ -205,5 +205,39 @@ describe("demo seed", () => {
 		expect(summary.today.length).toBeGreaterThan(0);
 		expect(summary.reminders.length).toBeGreaterThan(0);
 		expect(summary.pinned.length).toBeGreaterThan(0);
+	});
+
+	it("keeps links like the Worker: normalized, refused outside the web, reordered whole", async () => {
+		const { call } = setup();
+
+		const a = await call("POST", "/api/links", { url: "a.example" });
+		const b = await call("POST", "/api/links", { url: "https://b.example", group: "Trabajo" });
+		expect(a).toMatchObject({ status: 201, body: { url: "https://a.example/", position: 0 } });
+		expect(b.body).toMatchObject({ position: 1, group: "Trabajo" });
+
+		expect(await call("POST", "/api/links", { url: "javascript:alert(1)" })).toEqual({
+			status: 400,
+			body: {
+				error: {
+					code: "validation_error",
+					message: "Solo se pueden guardar direcciones web (http o https).",
+				},
+			},
+		});
+
+		const ordered = await call("PUT", "/api/links/order", { ids: [b.body.id, a.body.id] });
+		expect(ordered.body.map((link: { id: string }) => link.id)).toEqual([b.body.id, a.body.id]);
+		expect((await call("PUT", "/api/links/order", { ids: [a.body.id] })).status).toBe(400);
+
+		expect(await call("PATCH", `/api/links/${a.body.id}`, { title: "A" })).toMatchObject({
+			status: 200,
+			body: { title: "A" },
+		});
+		expect((await call("DELETE", `/api/links/${a.body.id}`)).status).toBe(204);
+		expect((await call("GET", "/api/links")).body).toHaveLength(1);
+	});
+
+	it("seeds a few links", () => {
+		expect(seedState(NOW, TZ).links.length).toBeGreaterThan(0);
 	});
 });

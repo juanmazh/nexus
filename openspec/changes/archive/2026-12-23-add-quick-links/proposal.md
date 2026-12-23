@@ -10,16 +10,17 @@ bloque (`add-home-dashboard`).
 
 ## What Changes
 
-Propuesto (pendiente de confirmar con la persona dueña):
+Aprobado por la persona dueña (2026-12-23):
 
-- **Enlaces dentro de Más**, en `/links`. No se añade una quinta pestaña: la navegación sigue con
-  cuatro secciones y Enlaces se gestiona poco; lo que se usa a diario es el bloque de Hoy.
+- **Enlaces dentro de Más**, en `/more/links` (así Más queda marcada como sección activa). No se añade
+  una quinta pestaña: la navegación sigue con cuatro secciones y Enlaces se gestiona poco; lo que se usa
+  a diario es el bloque de Hoy.
 - **Bloque "Enlaces" arriba del todo en Hoy**: una fila compacta con los enlaces en su orden, que se
   abren en una pestaña nueva. Arriba porque es para tocar y salir; el resto de Hoy no cambia.
 - **Cada enlace tiene URL y título.** Si no se pone título, se usa el dominio. **Grupo opcional**
   (texto libre, por ejemplo "Trabajo") en vez de categorías gestionadas aparte: en la lista de
   Enlaces se agrupan por él, y en Hoy no se muestra.
-- **Orden manual con "Subir" y "Bajar"**, no con arrastrar: funciona igual con el dedo, el teclado y un
+- **Orden manual con "Subir" y "Bajar"** dentro de cada grupo, no con arrastrar: funciona igual con el dedo, el teclado y un
   lector de pantalla, y no añade ninguna dependencia.
 - **Solo `http` y `https`.** Una URL `javascript:`, `data:` o sin esquema válido se rechaza en el
   cliente y en el Worker. Sin `https://` delante se añade al guardar.
@@ -57,6 +58,7 @@ Propuesto (pendiente de confirmar con la persona dueña):
   migración remota la hace la persona dueña **antes** del deploy.
 - **Worker**: `routes/links.ts`, `services/links.ts`; `shared/links.ts` con el esquema, la
   normalización de la URL y el título por defecto.
-- **SPA**: `features/links/` (lista, detalle, fila de Hoy), la ruta `/links` en su propio chunk y la
-  entrada en Más. La carga inicial no debe subir más de 2 kB (hoy 149,8 de 200).
+- **SPA**: `features/links/` (lista, detalle, fila de Hoy), la ruta `/more/links` en su propio chunk y la
+  entrada en Más. La carga inicial sube unos 2 kB (de 149,8 a 152,0 de 200): la normalización de la URL que usa la
+  barra de captura está en `shared/link-url.ts`, sin zod.
 - **Demo**: `src/demo/seed.ts` y `src/demo/api.ts`.

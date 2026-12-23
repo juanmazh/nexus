@@ -1,3 +1,5 @@
+import { ChevronRightIcon, LinkIcon } from "lucide-react";
+import { Link } from "react-router";
 import { ViewHeader } from "@/app/layout/view-header";
 import { Skeleton } from "@/components/skeleton";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -24,6 +26,17 @@ export function MorePage() {
 				subtitle="Sesión, comprobaciones y ajustes"
 				action={<ThemeToggle />}
 			/>
+
+			{/* A section of its own that is managed rarely: it lives here, not in a fifth
+			    tab (add-quick-links). */}
+			<Link
+				to="/more/links"
+				className="flex min-h-14 items-center gap-3 border-b border-border px-4 active:bg-muted"
+			>
+				<LinkIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+				<span className="flex-1 font-medium text-foreground">Enlaces</span>
+				<ChevronRightIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+			</Link>
 
 			<div className="flex flex-col gap-4 px-4 pt-4">
 				<section aria-labelledby="sesion-titulo" className="flex flex-col gap-3">

@@ -1,4 +1,12 @@
-## ADDED Requirements
+# quick-links Specification
+
+## Purpose
+
+Los enlaces rápidos: las webs que se abren a menudo, guardadas con su URL (solo `http` y `https`), un
+título opcional y un grupo opcional, en un orden manual. Se gestionan en Más › Enlaces y se abren con
+un toque desde Hoy.
+
+## Requirements
 
 ### Requirement: Guardar enlaces rápidos
 
@@ -28,7 +36,7 @@ por qué. Si el título está vacío SHALL mostrarse el dominio de la URL sin `w
 
 ### Requirement: Lista de enlaces
 
-La sección Enlaces, en `/links` y accesible desde Más, SHALL mostrar todos los enlaces en su orden
+La sección Enlaces, en `/more/links` y accesible desde Más, SHALL mostrar todos los enlaces en su orden
 manual, agrupados por su grupo en el orden en que aparece cada grupo por primera vez, y los que no
 tienen grupo al final. Cada fila SHALL mostrar la inicial del título, el título y el dominio, y
 abrir la URL en una pestaña nueva sin dar acceso a la ventana de Nexus.
@@ -51,7 +59,7 @@ abrir la URL en una pestaña nueva sin dar acceso a la ventana de Nexus.
 
 ### Requirement: Ordenar enlaces
 
-Cada enlace SHALL poder moverse un puesto arriba o abajo con botones "Subir" y "Bajar" de al menos
+Cada enlace SHALL poder moverse un puesto arriba o abajo dentro de su grupo con botones "Subir" y "Bajar" de al menos
 44 px, con actualización optimista. El nuevo orden SHALL enviarse completo y el Worker SHALL
 rechazar un orden que no contenga exactamente los enlaces existentes.
 
@@ -63,7 +71,7 @@ rechazar un orden que no contenga exactamente los enlaces existentes.
 
 #### Scenario: El primero no sube
 
-- **WHEN** se mira el primer enlace de la lista
+- **WHEN** se mira el primer enlace de un grupo
 - **THEN** su botón "Subir" está desactivado
 
 #### Scenario: Orden incompleto

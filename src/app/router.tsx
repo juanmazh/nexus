@@ -26,6 +26,9 @@ const NotesPage = lazy(() =>
 const NotePage = lazy(() =>
 	import("@/features/notes/note-page").then((module) => ({ default: module.NotePage })),
 );
+const LinksPage = lazy(() =>
+	import("@/features/links/links-page").then((module) => ({ default: module.LinksPage })),
+);
 const MorePage = lazy(() =>
 	import("@/features/more/more-page").then((module) => ({ default: module.MorePage })),
 );
@@ -43,6 +46,7 @@ export const router = createBrowserRouter([
 					{ path: "/tasks", element: <TasksPage /> },
 					{ path: "/notes", element: <NotesPage /> },
 					{ path: "/notes/:id", element: <NotePage /> },
+					{ path: "/more/links", element: <LinksPage /> },
 					{ path: "/more", element: <MorePage /> },
 					{ path: "*", element: <NotFoundView /> },
 				],

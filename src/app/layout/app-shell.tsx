@@ -1,6 +1,9 @@
+import { normalizeLinkUrl } from "@shared/link-url";
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import { ToastHost, toast } from "@/components/toast-host";
+import type { LinksPageState } from "@/features/links/links-page";
+import { useCreateLink } from "@/features/links/use-links";
 import type { NotePageState } from "@/features/notes/note-page";
 import { useCreateNote } from "@/features/notes/use-notes";
 import { TaskDetailProvider, useTaskDetail } from "@/features/tasks/task-detail-context";
@@ -82,8 +85,33 @@ function Shell() {
 			toast.add({ title: "Nota creada" });
 		}
 	};
-	const capture = inNotesList ? captureNote : captureTask;
-	const placeholder = inNotesList ? "Añade una nota…" : "Añade una tarea…";
+
+	// In Enlaces the bar takes an address: checked here first, so a `javascript:`
+	// never reaches the API, and the new link opens to name it (add-quick-links).
+	const createLink = useCreateLink();
+	const inLinks = useMatch("/more/links") !== null;
+	const captureLink = async (text: string) => {
+		const checked = normalizeLinkUrl(text);
+		if (!checked.ok) {
+			toast.add({ title: "No se ha podido guardar el enlace", description: checked.message });
+			throw new Error(checked.message);
+		}
+		const from = pathnameRef.current;
+		const link = await createLink.mutateAsync({ url: checked.url });
+		if (pathnameRef.current === from) {
+			const state: LinksPageState = { open: link.id };
+			navigate("/more/links", { state, replace: true });
+		} else {
+			toast.add({ title: "Enlace guardado" });
+		}
+	};
+
+	const capture = inNotesList ? captureNote : inLinks ? captureLink : captureTask;
+	const placeholder = inNotesList
+		? "Añade una nota…"
+		: inLinks
+			? "Pega una dirección…"
+			: "Añade una tarea…";
 
 	// A new section starts at its own beginning, never halfway down.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `pathname` is the trigger, not something the body reads

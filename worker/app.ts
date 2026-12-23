@@ -5,6 +5,7 @@ import { access } from "./middleware/access";
 import { notFound, onError } from "./middleware/errors";
 import { securityHeaders } from "./middleware/security-headers";
 import { HEALTH_PATH, health } from "./routes/health";
+import { links } from "./routes/links";
 import { me } from "./routes/me";
 import { notes } from "./routes/notes";
 import { reminders } from "./routes/reminders";
@@ -47,6 +48,7 @@ export function createApp(deps: AppDeps = {}) {
 		.route("/me", me)
 		.route("/tasks", tasks)
 		.route("/notes", notes)
+		.route("/links", links)
 		.route("/telegram", telegram)
 		.route("/settings", settingsRoutes)
 		.route("/", reminders);
